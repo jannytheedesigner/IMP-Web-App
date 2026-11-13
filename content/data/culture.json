@@ -1,0 +1,8 @@
+[
+  { "id": "kalimba", "title": "Kalimba", "category": "instrument", "summary": "A thumb piano with bright metal keys.", "body": "The kalimba produces bright, rippling notes. Its melodies are used to carry songs, stories and a sense of welcome." },
+  { "id": "ngoma", "title": "Ngoma drums", "category": "instrument", "summary": "Drums that bring people together in rhythm.", "body": "Ngoma refers to drums and drumming traditions. Different drum sizes and patterns can call dancers and answer one another." },
+  { "id": "gule-wamkulu", "title": "Gule Wamkulu", "category": "dance", "summary": "A living masked dance tradition of the Chewa people.", "body": "Gule Wamkulu is a Chewa masked dance tradition recognised on UNESCO's Representative List of the Intangible Cultural Heritage of Humanity." },
+  { "id": "malipenga", "title": "Malipenga", "category": "dance", "summary": "A northern dance shaped by formations, song and drums.", "body": "Malipenga performances feature coordinated formations, song and strong drum rhythms, bringing communities together in celebration." },
+  { "id": "languages", "title": "Languages and greetings", "category": "language", "summary": "Malawi is richly multilingual.", "body": "Chichewa is widely spoken alongside Chitumbuka, Chiyao, Chitonga and other languages. Greetings and music reflect this linguistic richness." },
+  { "id": "music-history", "title": "A century in sound", "category": "history", "summary": "Malawian music continues to grow and change.", "body": "Village ensembles, radio, gospel, reggae and digital production each contribute to an evolving musical landscape shaped by place and memory." }
+]

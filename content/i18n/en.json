@@ -1,0 +1,8 @@
+{
+  "translation": {
+    "app": { "name": "Integrated Music Platform", "welcome": "Welcome to Malawi", "touchToStart": "Touch to start" },
+    "navigation": { "home": "Home", "back": "Back", "help": "Help", "accessibility": "Accessibility", "search": "Search" },
+    "discovery": { "genres": "Genres", "artists": "Artists", "featured": "Featured playlists", "culture": "Culture corner", "surprise": "Surprise me" },
+    "player": { "play": "Play", "pause": "Pause", "next": "Next track", "previous": "Previous track", "queue": "Queue" }
+  }
+}

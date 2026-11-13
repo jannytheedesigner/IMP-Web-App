@@ -1,0 +1,10 @@
+{
+  "description": "An accessible touchscreen kiosk lets international cultural-event visitors explore Malawian music, artists, traditions, and language through interactive listening and learning.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

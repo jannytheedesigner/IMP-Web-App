@@ -1,0 +1,8 @@
+{
+  "translation": {
+    "app": { "name": "Integrated Music Platform", "welcome": "Takulandirani ku Malawi", "touchToStart": "Gwirani apa kuti muyambe" },
+    "navigation": { "home": "Kunyumba", "back": "Bwererani", "help": "Thandizo", "accessibility": "Kupezeka kwa onse", "search": "Sakani" },
+    "discovery": { "genres": "Mitundu ya nyimbo", "artists": "Oyimba", "featured": "Nyimbo zosankhidwa", "culture": "Chikhalidwe", "surprise": "Ndisankhireni" },
+    "player": { "play": "Yambitsani", "pause": "Imitsani", "next": "Nyimbo yotsatira", "previous": "Nyimbo yapitayi", "queue": "Mndandanda wa nyimbo" }
+  }
+}

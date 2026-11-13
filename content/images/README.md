@@ -1,0 +1,1 @@
+This directory is reserved for rights-cleared catalogue images. Phase 1 uses the bundled, original SVG artwork in public/images and includes no remotely hosted media.

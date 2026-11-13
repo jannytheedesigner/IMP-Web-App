@@ -1,0 +1,36 @@
+{
+  "name": "integrated-music-platform",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "packageManager": "pnpm@10.34.3",
+  "scripts": {
+    "dev": "next dev --hostname 0.0.0.0",
+    "build": "next build",
+    "preview": "serve out -l 4173",
+    "typecheck": "tsc --noEmit",
+    "validate:catalogue": "tsx scripts/validate-catalogue.ts",
+    "format": "oxfmt ."
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.2.6",
+    "@fontsource-variable/fraunces": "^5.2.6",
+    "i18next": "^25.5.2",
+    "next": "^16.0.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-i18next": "^16.2.4",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.17",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "serve": "^14.2.5",
+    "tailwindcss": "^4.1.17",
+    "tsx": "^4.20.6",
+    "oxfmt": "^0.76.0",
+    "typescript": "^5.7.0"
+  }
+}

@@ -1,0 +1,1 @@
+This directory is reserved for rights-cleared audio content. Phase 1 contains metadata-only sample records, all marked unlicensed; no audio is shipped or playable.

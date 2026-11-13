@@ -1,0 +1,22 @@
+[
+  { "id": "sample-artist-01", "name": "Sample Artist 01", "description": "Sample catalogue artist for integration testing." },
+  { "id": "sample-artist-02", "name": "Sample Artist 02", "description": "Sample catalogue artist for integration testing." },
+  { "id": "sample-artist-03", "name": "Sample Artist 03", "description": "Sample catalogue artist for integration testing." },
+  { "id": "sample-artist-04", "name": "Sample Artist 04", "description": "Sample catalogue artist for integration testing." },
+  { "id": "sample-artist-05", "name": "Sample Artist 05", "description": "Sample catalogue artist for integration testing." },
+  { "id": "sample-artist-06", "name": "Sample Artist 06", "description": "Sample catalogue artist for integration testing." },
+  { "id": "sample-artist-07", "name": "Sample Artist 07", "description": "Sample catalogue artist for integration testing." },
+  { "id": "sample-artist-08", "name": "Sample Artist 08", "description": "Sample catalogue artist for integration testing." },
+  { "id": "sample-artist-09", "name": "Sample Artist 09", "description": "Sample catalogue artist for integration testing." },
+  { "id": "sample-artist-10", "name": "Sample Artist 10", "description": "Sample catalogue artist for integration testing." },
+  { "id": "sample-artist-11", "name": "Sample Artist 11", "description": "Sample catalogue artist for integration testing." },
+  { "id": "sample-artist-12", "name": "Sample Artist 12", "description": "Sample catalogue artist for integration testing." },
+  { "id": "sample-artist-13", "name": "Sample Artist 13", "description": "Sample catalogue artist for integration testing." },
+  { "id": "sample-artist-14", "name": "Sample Artist 14", "description": "Sample catalogue artist for integration testing." },
+  { "id": "sample-artist-15", "name": "Sample Artist 15", "description": "Sample catalogue artist for integration testing." },
+  { "id": "sample-artist-16", "name": "Sample Artist 16", "description": "Sample catalogue artist for integration testing." },
+  { "id": "sample-artist-17", "name": "Sample Artist 17", "description": "Sample catalogue artist for integration testing." },
+  { "id": "sample-artist-18", "name": "Sample Artist 18", "description": "Sample catalogue artist for integration testing." },
+  { "id": "sample-artist-19", "name": "Sample Artist 19", "description": "Sample catalogue artist for integration testing." },
+  { "id": "sample-artist-20", "name": "Sample Artist 20", "description": "Sample catalogue artist for integration testing." }
+]

@@ -1,0 +1,8 @@
+{
+  "translation": {
+    "app": { "name": "Plateforme musicale integree", "welcome": "Bienvenue au Malawi", "touchToStart": "Toucher pour commencer" },
+    "navigation": { "home": "Accueil", "back": "Retour", "help": "Aide", "accessibility": "Accessibilite", "search": "Rechercher" },
+    "discovery": { "genres": "Genres", "artists": "Artistes", "featured": "Selections", "culture": "Coin culture", "surprise": "Surprenez-moi" },
+    "player": { "play": "Lire", "pause": "Pause", "next": "Titre suivant", "previous": "Titre precedent", "queue": "File d'attente" }
+  }
+}
