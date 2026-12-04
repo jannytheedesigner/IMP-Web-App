@@ -8,7 +8,8 @@ export const trackSchema = z.object({
   artistId: idSchema,
   genreIds: z.array(idSchema).min(1),
   language: z.string().min(2),
-  year: z.number().int().min(1900).max(2100),
+  year: z.number().int().min(1900).max(2100).nullable(),
+  album: z.string().min(1).optional(),
   duration: z.number().positive(),
   filePath: z.string().min(1),
   coverArt: z.string().startsWith("/"),
@@ -50,6 +51,17 @@ export const catalogueSchema = z
     const artistIds = new Set(data.artists.map((artist) => artist.id));
     const genreIds = new Set(data.genres.map((genre) => genre.id));
     const trackIds = new Set<string>();
+    const creditedArtistIds = new Set(data.tracks.map((track) => track.artistId));
+
+    data.artists.forEach((artist, index) => {
+      if (!creditedArtistIds.has(artist.id)) {
+        context.addIssue({
+          code: "custom",
+          path: ["artists", index, "id"],
+          message: `Artist has no catalogue tracks: ${artist.id}`,
+        });
+      }
+    });
 
     data.tracks.forEach((track, index) => {
       if (trackIds.has(track.id)) {

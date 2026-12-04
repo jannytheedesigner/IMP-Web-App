@@ -1,10 +1,13 @@
 [
-  { "id": "traditional-folk", "name": "Traditional / Folk", "description": "Traditional rhythms, instruments and stories.", "color": "#d89a22" },
-  { "id": "gospel", "name": "Gospel", "description": "Voices of faith and harmony.", "color": "#17745d" },
-  { "id": "reggae", "name": "Reggae", "description": "Warm bass and conscious lyrics.", "color": "#b43a32" },
-  { "id": "afro-pop", "name": "Afro-pop", "description": "Bright contemporary sounds.", "color": "#e56732" },
-  { "id": "hip-hop-urban", "name": "Hip-hop / Urban", "description": "Stories from Malawi's cities.", "color": "#774892" },
-  { "id": "afro-fusion", "name": "Afro-fusion", "description": "Tradition meets new sounds.", "color": "#14899a" },
-  { "id": "dance", "name": "Dance", "description": "Music made for movement.", "color": "#be355f" },
-  { "id": "contemporary", "name": "Contemporary", "description": "New voices and evolving styles.", "color": "#4862a8" }
+  {"id":"traditional-folk","name":"Traditional / Folk","description":"Traditional rhythms, instruments and stories.","color":"#1a5e37"},
+  {"id":"gospel","name":"Gospel","description":"Voices of faith and harmony.","color":"#da3931"},
+  {"id":"reggae","name":"Reggae","description":"Warm bass and conscious lyrics.","color":"#eeae42"},
+  {"id":"afro-pop","name":"Afro-pop","description":"Bright contemporary sounds.","color":"#a06e59"},
+  {"id":"hip-hop-urban","name":"Hip-hop / Urban","description":"Stories from Malawi's cities.","color":"#f0bf5b"},
+  {"id":"afro-fusion","name":"Afro-fusion","description":"Tradition meets new sounds.","color":"#367e55"},
+  {"id":"dance","name":"Dance","description":"Music made for movement.","color":"#1a3b2b"},
+  {"id":"contemporary","name":"Contemporary","description":"New voices and evolving styles.","color":"#70412b"},
+  {"id":"amapiano","name":"Amapiano","description":"Piano-led house grooves and dance rhythms.","color":"#5a3900"},
+  {"id":"afro-dancehall","name":"Afro-Dancehall","description":"African rhythms blended with dancehall.","color":"#b17a18"},
+  {"id":"afrobeat","name":"Afrobeat","description":"Rhythmic Afrobeat sounds and contemporary grooves.","color":"#874949"}
 ]
