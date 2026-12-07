@@ -15,6 +15,7 @@ export default function App() {
   const [modal, setModal] = useState<Modal>(null);
   const [playing, setPlaying] = useState(false);
   const [current, setCurrent] = useState(0);
+  const [selectedArtistId, setSelectedArtistId] = useState<string | null>(null);
   const [language, setLanguage] = useState("English");
   const [largeText, setLargeText] = useState(false);
   const [lowerControls, setLowerControls] = useState(false);
@@ -23,11 +24,13 @@ export default function App() {
   const [toast, setToast] = useState("");
   const [query, setQuery] = useState("");
   const [selectedGenre, setSelectedGenre] = useState("Afro-fusion");
-  const [progress, setProgress] = useState(32);
+  const [progress, setProgress] = useState(0);
   const [queue, setQueue] = useState<(typeof tracks)[number][]>([]);
   const [pin, setPin] = useState("");
   const logoTimer = useRef<number | null>(null);
   const screenContentRef = useRef<HTMLElement | null>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const playbackErrorReported = useRef(false);
 
   const go = (next: Screen) => {
     setHistory((h) => (screen === "attract" ? h : [...h.slice(-8), screen]));
@@ -40,11 +43,16 @@ export default function App() {
     setScreen(last);
     setModal(null);
   };
+  const notify = useCallback((message: string) => {
+    setToast(message);
+    window.setTimeout(() => setToast(""), 2600);
+  }, []);
   const playTrack = (i: number) => {
     if (!tracks[i]) return;
+    if (i === current && audioRef.current) audioRef.current.currentTime = 0;
     setCurrent(i);
     setPlaying(true);
-    setProgress(18);
+    setProgress(0);
     go("now");
   };
   const surprise = () => {
@@ -52,16 +60,35 @@ export default function App() {
     const i = (current + 2) % tracks.length;
     playTrack(i);
   };
-  const notify = (message: string) => {
-    setToast(message);
-    window.setTimeout(() => setToast(""), 2600);
-  };
-
   useEffect(() => {
-    if (!playing) return;
-    const timer = window.setInterval(() => setProgress((p) => (p >= 99 ? 4 : p + 0.2)), 1000);
-    return () => window.clearInterval(timer);
-  }, [playing]);
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    if (!playing) {
+      audio.pause();
+      return;
+    }
+
+    playbackErrorReported.current = false;
+    void audio.play().catch((error: unknown) => {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      if (playbackErrorReported.current) return;
+
+      playbackErrorReported.current = true;
+      console.error("Audio playback failed", error);
+      setPlaying(false);
+      notify("Unable to play this track. Please try another.");
+    });
+  }, [current, playing, notify]);
+
+  const reportAudioError = () => {
+    if (playbackErrorReported.current) return;
+
+    playbackErrorReported.current = true;
+    console.error("Audio file could not be loaded", audioRef.current?.error);
+    setPlaying(false);
+    notify("Unable to load this track. Please try another.");
+  };
 
   useEffect(() => {
     if (screen === "culture") screenContentRef.current?.scrollTo({ top: 0 });
@@ -118,17 +145,35 @@ export default function App() {
           />
         )}
         {screen === "tracks" && <Tracks title={selectedGenre} onPlay={playTrack} />}
-        {screen === "artists" && <Artists onArtist={() => go("artist")} />}
-        {screen === "artist" && <Artist onPlay={playTrack} />}
+        {screen === "artists" && (
+          <Artists
+            onArtist={(artistId) => {
+              setSelectedArtistId(artistId);
+              go("artist");
+            }}
+          />
+        )}
+        {screen === "artist" && <Artist artistId={selectedArtistId} onPlay={playTrack} />}
         {screen === "now" && (
           <NowPlaying
             track={tracks[current]}
             playing={playing}
             setPlaying={setPlaying}
             progress={progress}
-            setProgress={setProgress}
-            onNext={() => setCurrent((current + 1) % tracks.length)}
-            onPrev={() => setCurrent((current + tracks.length - 1) % tracks.length)}
+            onSeek={(time: number) => {
+              const audio = audioRef.current;
+              if (!audio) return;
+              audio.currentTime = time;
+              setProgress(time);
+            }}
+            onNext={() => {
+              setProgress(0);
+              setCurrent((current + 1) % tracks.length);
+            }}
+            onPrev={() => {
+              setProgress(0);
+              setCurrent((current + tracks.length - 1) % tracks.length);
+            }}
             onQueue={() => setModal("queue")}
             onAdd={() => {
               setQueue((q) => [...q, tracks[(current + 1) % tracks.length]]);
@@ -146,7 +191,10 @@ export default function App() {
             query={query}
             setQuery={setQuery}
             onPlay={playTrack}
-            onArtist={() => go("artist")}
+            onArtist={(artistId: string) => {
+              setSelectedArtistId(artistId);
+              go("artist");
+            }}
           />
         )}
         {screen === "culture" && <Culture go={go} />}
@@ -176,6 +224,18 @@ export default function App() {
           lower={lowerControls}
         />
         )}
+      <audio
+        ref={audioRef}
+        src={tracks[current]?.filePath}
+        preload="none"
+        onTimeUpdate={(event) => setProgress(event.currentTarget.currentTime)}
+        onEnded={() => {
+          setProgress(0);
+          setCurrent((index) => (index + 1) % tracks.length);
+        }}
+        onError={reportAudioError}
+        aria-hidden="true"
+      />
       {modal === "help" && <Help onClose={() => setModal(null)} />}
       {modal === "language" && (
         <LanguageModal
@@ -210,6 +270,7 @@ export default function App() {
             if (ix >= 0) {
               setCurrent(ix);
               setPlaying(true);
+              setProgress(0);
             }
             setModal(null);
           }}

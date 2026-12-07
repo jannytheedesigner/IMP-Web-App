@@ -1,6 +1,6 @@
+
 import React from "react";
 import { AppButton } from "../ui/Controls";
-import type { Screen } from "../../src/appData";
 
 export function Header({
   onHome,
@@ -13,11 +13,26 @@ export function Header({
   onLogoDown,
   onLogoUp,
 }: any) {
+  const headerButtonClass =
+    "flex items-center justify-center shrink-0 w-fit h-fit";
+
   return (
     <header className={`topbar ${screen === "attract" ? "welcome-header" : ""}`}>
       <div className="topbar-left">
-        <AppButton icon="back" onClick={onBack} className="icon-only nav-button" label="Back" />
-        <AppButton icon="home" onClick={onHome} className="icon-only nav-button" label="Home" />
+        <AppButton
+          icon="back"
+          onClick={onBack}
+          className={`nav-button ${headerButtonClass}`}
+          label="Back"
+        />
+
+        <AppButton
+          icon="home"
+          onClick={onHome}
+          className={`nav-button ${headerButtonClass}`}
+          label="Home"
+        />
+
         <button
           className="brand"
           onPointerDown={onLogoDown}
@@ -36,32 +51,36 @@ export function Header({
           />
         </button>
       </div>
+
       <div className="topbar-actions">
         <AppButton
           icon="help"
           useImage
-          className="header-art-button"
+          className={headerButtonClass}
           onClick={onHelp}
           label="Help"
         />
+
         <AppButton
           icon="access"
           useImage
-          className="header-art-button"
+          className={`${headerButtonClass}`}
           onClick={onAccess}
           label="Accessibility"
         />
+
         <AppButton
           icon="globe"
           useImage
-          className="header-art-button"
+          className={``}
           onClick={onLanguage}
           label={`Language: ${language}`}
         />
+
         <AppButton
           icon="volume"
           useImage
-          className="header-art-button"
+          className={`${headerButtonClass}`}
           label="Volume"
         />
       </div>

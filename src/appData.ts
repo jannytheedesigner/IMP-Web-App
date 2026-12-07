@@ -29,10 +29,14 @@ export const tracks = playableTracks.map((track) => {
     .padStart(2, "0");
 
   return {
+    id: track.id,
+    artistId: track.artistId,
     title: track.title,
     artist: artist?.name ?? track.artistId,
     genre: genre?.name ?? "",
     album: track.album ?? "",
+    duration: track.duration,
+    filePath: track.filePath,
     coverArt: track.coverArt,
     color: genre?.color ?? "#147556",
     length: `${minutes}:${seconds}`,

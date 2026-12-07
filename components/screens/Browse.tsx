@@ -25,7 +25,12 @@ export function Genres({ onSelect }: { onSelect: (s: string) => void }) {
               <b>{name}</b>
               <small>{description}</small>
             </div>
-            <span className="round-arrow">→</span>
+            <img
+              className="genre-arrow-button"
+              src="/buttons/ArrowButton.svg"
+              alt=""
+              aria-hidden="true"
+            />
           </button>
         ))}
       </div>
@@ -79,12 +84,12 @@ export function Tracks({ title, onPlay }: { title: string; onPlay: (i: number) =
                 </div>
                 <span>{t.length}</span>
               </div>
-              <div className="genre-line">
-                <span>{t.genre}</span>
+              <div className="pt-4 border-t border-white/20 w-full flex flex-row gap-3 items-center">
+                <span className="text-sm font-bold">{t.genre}</span>
                 {t.album && (
                   <>
-                    <span className="genre-separator" aria-hidden="true" />
-                    <span className="track-album">{t.album}</span>
+                    <span className="genre-separator text-sm" aria-hidden="true" />
+                    <span className="track-album text-sm">{t.album}</span>
                   </>
                 )}
               </div>
@@ -98,81 +103,126 @@ export function Tracks({ title, onPlay }: { title: string; onPlay: (i: number) =
   );
 }
 
-export function Artists({ onArtist }: { onArtist: () => void }) {
-  const names = [
-    "Faith Mussa",
-    "Madalitso Band",
-    "Lusubilo Choir",
-    "Agorosso",
-    "Nyasa Groove",
-    "Tiwonge Hango",
-  ];
+export function Artists({ onArtist }: { onArtist: (artistId: string) => void }) {
+  const artists = catalogue.artists
+    .filter((artist) => tracks.some((track) => track.artistId === artist.id))
+    .sort((left, right) => left.name.localeCompare(right.name));
+
   return (
-    <Page title="Voices of the warm heart" eyebrow="Artist directory" aside="A–Z · 38 artists">
+    <Page
+      title="Voices of the warm heart"
+      eyebrow="Artist directory"
+      aside={`A–Z · ${artists.length} artists`}
+    >
       <div className="artist-grid">
-        {names.map((name, i) => (
-          <button className="artist-card" onClick={onArtist} key={name}>
-            <div className={`portrait portrait-${i}`}>
-              <span>
-                {name
-                  .split(" ")
-                  .map((n) => n[0])
-                  .join("")}
-              </span>
-            </div>
-            <div>
-              <b>{name}</b>
-              <small>{catalogue.genres[i]?.name ?? "Malawi"} · Malawi</small>
-            </div>
-            <span className="round-arrow">→</span>
-          </button>
-        ))}
+        {artists.map((artist, i) => {
+          const artistTracks = tracks.filter((track) => track.artistId === artist.id);
+          const genres = [...new Set(artistTracks.map((track) => track.genre))];
+
+          return (
+            <button
+              className="artist-card"
+              onClick={() => onArtist(artist.id)}
+              key={artist.id}
+            >
+              <div className={`portrait portrait-${i % 6}`}>
+                <span>
+                  {artist.name
+                    .split(" ")
+                    .map((word) => word[0])
+                    .join("")}
+                </span>
+              </div>
+              <div>
+                <b>{artist.name}</b>
+                <small>
+                  {genres.join(" · ")} · {artistTracks.length}{" "}
+                  {artistTracks.length === 1 ? "track" : "tracks"}
+                </small>
+              </div>
+              <span className="round-arrow">→</span>
+            </button>
+          );
+        })}
       </div>
     </Page>
   );
 }
 
-export function Artist({ onPlay }: { onPlay: (i: number) => void }) {
+export function Artist({
+  artistId,
+  onPlay,
+}: {
+  artistId: string | null;
+  onPlay: (i: number) => void;
+}) {
+  const artist = catalogue.artists.find((item) => item.id === artistId);
+  if (!artist) {
+    return (
+      <Page title="Artist unavailable" eyebrow="Artist profile" aside="Return to the directory">
+        <p className="empty-collection">Choose an artist from the directory to view their tracks.</p>
+      </Page>
+    );
+  }
+
+  const artistTracks = tracks
+    .map((track, index) => ({ track, index }))
+    .filter(({ track }) => track.artistId === artist.id);
+  const genres = [...new Set(artistTracks.map(({ track }) => track.genre))];
+  const initials = artist.name
+    .split(/\s+/)
+    .map((word) => word[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+
   return (
     <div className="artist-profile">
       <section className="artist-hero">
         <div className="artist-art">
-          <span>FM</span>
-          <div className="photo-label">Artist portrait · Faith Mussa</div>
+          <span>{initials}</span>
+          <div className="photo-label">Offline artist · {artist.name}</div>
         </div>
         <div className="artist-copy">
-          <span className="eyebrow light">Artist spotlight</span>
-          <h1>Faith Mussa</h1>
+          <span className="eyebrow light">Artist profile</span>
+          <h1>{artist.name}</h1>
           <div className="chips">
-            <span>Afro-soul</span>
-            <span>Traditional</span>
-            <span>Blantyre</span>
+            {genres.map((genre) => (
+              <span key={genre}>{genre}</span>
+            ))}
           </div>
           <p>
-            A singer, songwriter and one-man band weaving Chewa rhythms, contemporary soul and an
-            unmistakably Malawian pulse.
+            {artistTracks.length} track{artistTracks.length === 1 ? "" : "s"} by {artist.name} in
+            this local music collection.
           </p>
-          <AppButton kind="primary" icon="play" onClick={() => onPlay(0)}>
+          <AppButton
+            kind="primary"
+            icon="play"
+            onClick={() => {
+              const firstTrack = artistTracks[0];
+              if (firstTrack) onPlay(firstTrack.index);
+            }}
+          >
             Play artist mix
           </AppButton>
         </div>
       </section>
       <section className="profile-tracks">
         <div className="section-heading">
-          <h2>Essential tracks</h2>
+          <h2>Tracks</h2>
           <span>Tap to play</span>
         </div>
-        {tracks.slice(0, 4).map((t, i) => (
-          <button className="track-row" onClick={() => onPlay(i)} key={t.title}>
+        {artistTracks.map(({ track, index }, i) => (
+          <button className="track-row" onClick={() => onPlay(index)} key={track.id}>
             <span className="row-play">
               <Icon name="play" />
             </span>
             <span className="row-number">0{i + 1}</span>
             <span className="row-main">
-              <b>{t.title}</b>
-              <small>{t.genre}</small>
+              <b>{track.title}</b>
+              <small>{track.genre}</small>
             </span>
-            <span>{t.length}</span>
+            <span>{track.length}</span>
             <Icon name="plus" />
           </button>
         ))}
@@ -319,7 +369,17 @@ export function Instrument({ onBackToMusic, notify }: any) {
   );
 }
 
-export function Search({ query, setQuery, onPlay, onArtist }: any) {
+export function Search({
+  query,
+  setQuery,
+  onPlay,
+  onArtist,
+}: {
+  query: string;
+  setQuery: React.Dispatch<React.SetStateAction<string>>;
+  onPlay: (index: number) => void;
+  onArtist: (artistId: string) => void;
+}) {
   const keys = [
     "Q",
     "W",
@@ -350,7 +410,22 @@ export function Search({ query, setQuery, onPlay, onArtist }: any) {
     "SPACE",
     "⌫",
   ];
-  const hasQuery = query.length > 0;
+  const normalizedQuery = query.trim().toLocaleLowerCase();
+  const hasQuery = normalizedQuery.length > 0;
+  const trackMatches = tracks
+    .map((track, index) => ({ track, index }))
+    .filter(({ track }) =>
+      `${track.title} ${track.artist} ${track.genre}`.toLocaleLowerCase().includes(normalizedQuery),
+    );
+  const artistMatches = catalogue.artists
+    .filter((artist) => artist.name.toLocaleLowerCase().includes(normalizedQuery))
+    .sort((left, right) => left.name.localeCompare(right.name));
+  const suggestions = [
+    catalogue.genres[0]?.name,
+    catalogue.genres[1]?.name,
+    catalogue.artists[0]?.name,
+  ].filter((suggestion): suggestion is string => Boolean(suggestion));
+  const matchCount = trackMatches.length + artistMatches.length;
   return (
     <Page title="Find a sound" eyebrow="Search the collection" aside="Tracks · Artists · Genres">
       <div className="search-box">
@@ -388,7 +463,7 @@ export function Search({ query, setQuery, onPlay, onArtist }: any) {
               <h3>What do you feel like hearing?</h3>
               <p>Try “lake”, “gospel” or an artist’s name.</p>
               <div className="suggestions">
-                {["Traditional", "Dance", "Faith Mussa"].map((s) => (
+                {suggestions.map((s) => (
                   <button onClick={() => setQuery(s)} key={s}>
                     {s}
                   </button>
@@ -399,32 +474,66 @@ export function Search({ query, setQuery, onPlay, onArtist }: any) {
             <>
               <div className="result-head">
                 <span>Instant results</span>
-                <b>6 matches</b>
+                <b>{matchCount} matches</b>
               </div>
-              <h3>Tracks</h3>
-              {tracks.slice(0, 2).map((t, i) => (
-                <button className="result-row" onClick={() => onPlay(i)} key={t.title}>
-                  <img className="result-cover" src={t.coverArt} alt="" />
-                  <span>
-                    <b>{t.title}</b>
-                    <small>
-                      {t.artist} · {t.genre}
-                    </small>
-                  </span>
-                  <span className="row-play">
-                    <Icon name="play" />
-                  </span>
-                </button>
-              ))}
-              <h3>Artists</h3>
-              <button className="result-row" onClick={onArtist}>
-                <span className="result-avatar">FM</span>
-                <span>
-                  <b>Faith Mussa</b>
-                  <small>Artist · Blantyre</small>
-                </span>
-                <span className="round-arrow">→</span>
-              </button>
+              {matchCount === 0 ? (
+                <p className="empty-collection">No tracks or artists match “{query}”.</p>
+              ) : (
+                <>
+                  {trackMatches.length > 0 && (
+                    <>
+                      <h3>Tracks</h3>
+                      {trackMatches.map(({ track, index }) => (
+                        <button
+                          className="result-row"
+                          onClick={() => onPlay(index)}
+                          key={track.id}
+                        >
+                          <img className="result-cover" src={track.coverArt} alt="" />
+                          <span>
+                            <b>{track.title}</b>
+                            <small>
+                              {track.artist} · {track.genre}
+                            </small>
+                          </span>
+                          <span className="row-play">
+                            <Icon name="play" />
+                          </span>
+                        </button>
+                      ))}
+                    </>
+                  )}
+                  {artistMatches.length > 0 && (
+                    <>
+                      <h3>Artists</h3>
+                      {artistMatches.map((artist) => (
+                        <button
+                          className="result-row"
+                          onClick={() => onArtist(artist.id)}
+                          key={artist.id}
+                        >
+                          <span className="result-avatar">
+                            {artist.name
+                              .split(/\s+/)
+                              .map((word) => word[0])
+                              .slice(0, 2)
+                              .join("")
+                              .toUpperCase()}
+                          </span>
+                          <span>
+                            <b>{artist.name}</b>
+                            <small>
+                              {tracks.filter((track) => track.artistId === artist.id).length} tracks
+                              in the collection
+                            </small>
+                          </span>
+                          <span className="round-arrow">→</span>
+                        </button>
+                      ))}
+                    </>
+                  )}
+                </>
+              )}
             </>
           )}
         </div>

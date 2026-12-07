@@ -1,5 +1,5 @@
 import React from "react";
-import { tracks } from "../../src/appData";
+import { formatTime, tracks } from "../../src/appData";
 import { Icon, AppButton } from "../ui/Controls";
 import { PatternArt } from "../ui/Content";
 
@@ -8,7 +8,7 @@ export function NowPlaying({
   playing,
   setPlaying,
   progress,
-  setProgress,
+  onSeek,
   onNext,
   onPrev,
   onQueue,
@@ -66,13 +66,13 @@ export function NowPlaying({
                 aria-label="Track position"
                 type="range"
                 min="0"
-                max="100"
+                max={track.duration}
                 value={progress}
-                onChange={(e) => setProgress(+e.target.value)}
+                onChange={(e) => onSeek(+e.target.value)}
               />
               <div>
-                <span>1:24</span>
-                <span>−2:48</span>
+                <span>{formatTime(progress)}</span>
+                <span>−{formatTime(Math.max(0, track.duration - progress))}</span>
               </div>
             </div>
             <div className="transport">

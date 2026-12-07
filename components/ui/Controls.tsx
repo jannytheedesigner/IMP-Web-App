@@ -1,3 +1,4 @@
+
 import React from "react";
 
 const icons: Record<string, React.ReactNode> = {
@@ -115,9 +116,13 @@ const icons: Record<string, React.ReactNode> = {
   ),
 };
 
-
-
-export function Icon({ name, size = 28 }: { name: string; size?: number }) {
+export function Icon({
+  name,
+  size = 28,
+}: {
+  name: string;
+  size?: number;
+}) {
   return (
     <svg
       width={size}
@@ -129,6 +134,7 @@ export function Icon({ name, size = 28 }: { name: string; size?: number }) {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden
+      className="shrink-0"
     >
       {icons[name]}
     </svg>
@@ -160,20 +166,28 @@ export function AppButton({
     globe: "/buttons/AppButtonLanguage.svg",
     volume: "/buttons/AppButtonVolume.svg",
   };
+
   const asset = useImage && icon ? assetIcons[icon] : undefined;
 
   return (
     <button
+      type="button"
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
       className={`touch-btn ${kind} ${className}`}
     >
       {asset ? (
-        <img className="app-button-art" src={asset} alt="" aria-hidden="true" />
+        <img
+          className="app-button-art w-full h-full object-contain block"
+          src={asset}
+          alt=""
+          aria-hidden="true"
+        />
       ) : (
         icon && <Icon name={icon} />
       )}
+
       {!asset && children && <span>{children}</span>}
     </button>
   );
