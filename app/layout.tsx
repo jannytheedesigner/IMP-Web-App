@@ -57,7 +57,11 @@ export default function RootLayout({
     <html lang="en" className={`${bodyFont.variable} ${displayFont.variable}`}>
       <body>
         <div id="root" data-catalogue-size={catalogue.tracks.length}>
-          <Providers>{children}</Providers>
+          <div className="viewport-stage">
+            <div className="app-shell-anchor">
+              <Providers>{children}</Providers>
+            </div>
+          </div>
         </div>
       </body>
     </html>

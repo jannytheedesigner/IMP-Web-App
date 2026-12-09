@@ -10,6 +10,9 @@ import { Help, LanguageModal, Accessibility, Queue, Pin, Idle } from "../compone
 import { Admin, Maintenance, About, DesignSystem } from "../components/screens/Admin";
 import { Sources } from "../components/screens/Sources";
 
+const DESIGN_WIDTH = 1920;
+const DESIGN_HEIGHT = 1080;
+
 export default function App() {
   const [screen, setScreen] = useState<Screen>("attract");
   const [history, setHistory] = useState<Screen[]>([]);
@@ -32,6 +35,33 @@ export default function App() {
   const screenContentRef = useRef<HTMLElement | null>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   const playbackErrorReported = useRef(false);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const updateScale = () => {
+      const width = root.clientWidth;
+      const height = root.clientHeight;
+      const scale = width / DESIGN_WIDTH;
+      const renderedWidth = DESIGN_WIDTH * scale;
+      const renderedHeight = DESIGN_HEIGHT * scale;
+      const rootStyle = root.style;
+
+      rootStyle.setProperty("--app-scale", String(scale));
+      rootStyle.setProperty("--app-rendered-width", `${renderedWidth}px`);
+      rootStyle.setProperty("--app-rendered-height", `${renderedHeight}px`);
+      rootStyle.setProperty("--app-offset-x", `${Math.max(0, (width - renderedWidth) / 2)}px`);
+      rootStyle.setProperty("--app-offset-y", `${Math.max(0, (height - renderedHeight) / 2)}px`);
+    };
+
+    updateScale();
+    const resizeObserver = new ResizeObserver(updateScale);
+    resizeObserver.observe(root);
+    window.addEventListener("resize", updateScale);
+    return () => {
+      resizeObserver.disconnect();
+      window.removeEventListener("resize", updateScale);
+    };
+  }, []);
 
   const go = (next: Screen) => {
     setHistory((h) => (screen === "attract" ? h : [...h.slice(-8), screen]));
