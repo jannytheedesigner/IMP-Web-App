@@ -132,6 +132,12 @@ export function Home({
             <Icon name="info" /> About & credits
           </button>
           <button
+            onClick={() => go("sources")}
+            className="flex min-h-[60px] items-center gap-[10px] rounded-full border border-[var(--line)] bg-transparent px-[18px] text-[var(--muted)]"
+          >
+            <Icon name="list" /> Music sources
+          </button>
+          <button
             onClick={() => go("system")}
             className="flex min-h-[60px] items-center gap-[10px] rounded-full border border-[var(--line)] bg-transparent px-[18px] text-[var(--muted)]"
           >

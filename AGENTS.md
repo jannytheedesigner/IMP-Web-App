@@ -1,6 +1,6 @@
 # Integrated Music Platform
 
-Next.js App Router, React, TypeScript, Tailwind CSS v4, and static export for an offline music kiosk.
+Next.js App Router, React, TypeScript, Tailwind CSS v4, and static export for a music platform.
 
 ## Development and Build
 
@@ -30,7 +30,7 @@ Tailwind CSS v4 is configured through `postcss.config.mjs`. Keep the existing th
 All runtime media and locale data must be local. Do not add CDN fonts, remote images, analytics SDKs, or external network requests. Starter catalogue records are unlicensed and must remain excluded from playback until cleared.
 # Integrated Music Platform
 
-Next.js App Router, React, TypeScript, Tailwind CSS v4, and static export for an offline music kiosk.
+Next.js App Router, React, TypeScript, Tailwind CSS v4, and static export for a music platform.
 
 ## Development and Build
 

@@ -1,2 +1,22 @@
-# IMP-Web-App
-IMP is a web-based application that runs fully offline on a 32-inch touchscreen kiosk. Visitors at a European cultural event walk up to the kiosk and explore and play music from a preloaded library of 200+ Malawian tracks spann
+# Integrated Music Platform
+
+IMP is a web-based platform for discovering and playing Malawian music, artists and culture.
+
+## Development
+
+- Start the app with `corepack pnpm dev`. The server uses `$PORT` when set; Next.js defaults to port 3000.
+- Run `corepack pnpm build` to generate the static site in `out/`.
+- Run `corepack pnpm preview` to serve the generated export locally.
+- Run `corepack pnpm typecheck` and `corepack pnpm validate:catalogue` for catalogue and TypeScript checks.
+
+## Project structure
+
+- `app/` - Next.js routes and root layout
+- `components/` - Interface components, screens and shared UI
+- `content/data/` - Music catalogue, artist, genre and culture data
+- `content/i18n/` - English, Chichewa and French locale resources
+- `lib/catalogue/` - Catalogue schemas and validated data access
+- `public/` - Bundled images, audio and interface assets
+- `src/` - Main interface and global styles
+
+Runtime media and locale data are bundled with the project. Starter catalogue records remain excluded from playback until cleared.

@@ -19,6 +19,52 @@ export function NowPlaying({
   return (
     <div className="now-page">
       <div className="now-main">
+        <div className="now-art">
+          <PatternArt color="#eeae42" />
+        </div>
+        <div className="now-controls">
+          <span className="eyebrow">
+            Now playing · <i>High quality audio</i>
+          </span>
+          <h1>{track.title}</h1>
+          <p>
+            {track.artist} <span>·</span> {track.genre}
+          </p>
+          <div className="seek-wrap">
+            <input
+              aria-label="Track position"
+              type="range"
+              min="0"
+              max={track.duration}
+              value={progress}
+              onChange={(e) => onSeek(+e.target.value)}
+            />
+            <div>
+              <span>{formatTime(progress)}</span>
+              <span>−{formatTime(Math.max(0, track.duration - progress))}</span>
+            </div>
+          </div>
+          <div className="transport">
+            <AppButton icon="spark" className="icon-only quiet" />
+            <AppButton icon="previous" className="transport-side" onClick={onPrev} />
+            <AppButton
+              icon={playing ? "pause" : "play"}
+              className="play-main"
+              kind="primary"
+              onClick={() => setPlaying(!playing)}
+            />
+            <AppButton icon="next" className="transport-side" onClick={onNext} />
+            <AppButton icon="queue" className="icon-only quiet" onClick={onQueue} />
+          </div>
+          <div className="now-actions">
+            <AppButton icon="plus" onClick={onAdd}>
+              Add to queue
+            </AppButton>
+            <AppButton icon="queue" onClick={onQueue}>
+              View queue
+            </AppButton>
+          </div>
+        </div>
         <div className="story-related">
           <button className="story-card" onClick={onGenre}>
             <div>
@@ -46,54 +92,6 @@ export function NowPlaying({
                   </span>
                 </button>
               ))}
-            </div>
-          </div>
-        </div>
-        <div className="now-player">
-          <div className="now-art">
-            <PatternArt color="#eeae42" />
-          </div>
-          <div className="now-controls">
-            <span className="eyebrow">
-              Now playing · <i>High quality offline audio</i>
-            </span>
-            <h1>{track.title}</h1>
-            <p>
-              {track.artist} <span>·</span> {track.genre}
-            </p>
-            <div className="seek-wrap">
-              <input
-                aria-label="Track position"
-                type="range"
-                min="0"
-                max={track.duration}
-                value={progress}
-                onChange={(e) => onSeek(+e.target.value)}
-              />
-              <div>
-                <span>{formatTime(progress)}</span>
-                <span>−{formatTime(Math.max(0, track.duration - progress))}</span>
-              </div>
-            </div>
-            <div className="transport">
-              <AppButton icon="spark" className="icon-only quiet" />
-              <AppButton icon="previous" className="transport-side" onClick={onPrev} />
-              <AppButton
-                icon={playing ? "pause" : "play"}
-                className="play-main"
-                kind="primary"
-                onClick={() => setPlaying(!playing)}
-              />
-              <AppButton icon="next" className="transport-side" onClick={onNext} />
-              <AppButton icon="queue" className="icon-only quiet" onClick={onQueue} />
-            </div>
-            <div className="now-actions">
-              <AppButton icon="plus" onClick={onAdd}>
-                Add to queue
-              </AppButton>
-              <AppButton icon="queue" onClick={onQueue}>
-                View queue
-              </AppButton>
             </div>
           </div>
         </div>

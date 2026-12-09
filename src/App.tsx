@@ -8,6 +8,7 @@ import { Genres, Tracks, Artists, Artist, Culture, Instrument, Search } from "..
 import { NowPlaying, MiniPlayer } from "../components/player/Player";
 import { Help, LanguageModal, Accessibility, Queue, Pin, Idle } from "../components/modals/Modals";
 import { Admin, Maintenance, About, DesignSystem } from "../components/screens/Admin";
+import { Sources } from "../components/screens/Sources";
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>("attract");
@@ -91,7 +92,7 @@ export default function App() {
   };
 
   useEffect(() => {
-    if (screen === "culture") screenContentRef.current?.scrollTo({ top: 0 });
+    screenContentRef.current?.scrollTo({ top: 0 });
   }, [screen]);
 
   const appClass = [
@@ -202,6 +203,7 @@ export default function App() {
           <Instrument onBackToMusic={() => go("genres")} notify={notify} />
         )}
         {screen === "about" && <About />}
+        {screen === "sources" && <Sources language={language} />}
         {screen === "system" && <DesignSystem />}
         {screen === "admin" && (
           <Admin

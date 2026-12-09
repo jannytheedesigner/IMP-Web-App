@@ -39,7 +39,7 @@ const displayFont = localFont({
 
 export const metadata = {
   title: "Integrated Music Platform",
-  description: "An offline journey into Malawian music and culture.",
+  description: "Discover Malawian music, artists and culture with the Integrated Music Platform.",
   icons: {
     icon: [
       { url: "/favicon.ico?v=2", type: "image/x-icon" },

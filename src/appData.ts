@@ -12,6 +12,7 @@ export type Screen =
   | "culture"
   | "instrument"
   | "about"
+  | "sources"
   | "system"
   | "admin"
   | "maintenance";

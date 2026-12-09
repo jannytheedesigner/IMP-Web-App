@@ -43,7 +43,7 @@ export function Admin({ notify, onExit, onMaintenance }: any) {
           </div>
           <span className="status-ok">
             <i />
-            Offline · Healthy
+            System healthy
           </span>
         </div>
         {tab === "Settings" && (
@@ -190,7 +190,7 @@ export function About() {
         <section>
           <h2>Integrated Music Platform</h2>
           <p>
-            An offline cultural experience created to celebrate Malawi’s musicians, places,
+            An online cultural experience created to celebrate Malawi’s musicians, places,
             languages and living traditions with international audiences.
           </p>
           <div className="credits">

@@ -4,6 +4,8 @@ import { tracks, cultureCards } from "../../src/appData";
 import type { Screen } from "../../src/appData";
 import { Icon, AppButton } from "../ui/Controls";
 import { Page } from "../ui/Content";
+import ArtistCard from "../cards/ArtistCard";
+import MusicCard from "../cards/MusicCard";
 
 export function Genres({ onSelect }: { onSelect: (s: string) => void }) {
   return (
@@ -68,32 +70,8 @@ export function Tracks({ title, onPlay }: { title: string; onPlay: (i: number) =
       </div>
       {collectionTracks.length > 0 ? (
         <div className="track-grid">
-          {collectionTracks.map(({ track: t, index }, i) => (
-            <button className="track-card" onClick={() => onPlay(index)} key={t.title}>
-              <div className="album" style={{ "--cover-color": t.color } as React.CSSProperties}>
-                <img className="album-art" src={t.coverArt} alt="" />
-                <span className="album-number">{String(i + 1).padStart(2, "0")}</span>
-                <span className="album-play">
-                  <Icon name="play" size={32} />
-                </span>
-              </div>
-              <div className="track-meta">
-                <div>
-                  <b>{t.title}</b>
-                  <small>{t.artist}</small>
-                </div>
-                <span>{t.length}</span>
-              </div>
-              <div className="pt-4 border-t border-white/20 w-full flex flex-row gap-3 items-center">
-                <span className="text-sm font-bold">{t.genre}</span>
-                {t.album && (
-                  <>
-                    <span className="genre-separator text-sm" aria-hidden="true" />
-                    <span className="track-album text-sm">{t.album}</span>
-                  </>
-                )}
-              </div>
-            </button>
+          {collectionTracks.map(({ track, index }, i) => (
+            <MusicCard track={track} index={index} order={i + 1} onPlay={onPlay} key={track.id} />
           ))}
         </div>
       ) : (
@@ -115,32 +93,27 @@ export function Artists({ onArtist }: { onArtist: (artistId: string) => void }) 
       aside={`A–Z · ${artists.length} artists`}
     >
       <div className="artist-grid">
-        {artists.map((artist, i) => {
+        {artists.map((artist) => {
           const artistTracks = tracks.filter((track) => track.artistId === artist.id);
           const genres = [...new Set(artistTracks.map((track) => track.genre))];
+          const imageSrc =
+            artist.id === "Gwamba"
+              ? "/images/gwamba-portrait.jpg"
+              : "/images/sample-cover.svg";
 
           return (
             <button
               className="artist-card"
               onClick={() => onArtist(artist.id)}
               key={artist.id}
+              aria-label={`View ${artist.name}, ${genres.join(", ")}, ${artistTracks.length} tracks`}
             >
-              <div className={`portrait portrait-${i % 6}`}>
-                <span>
-                  {artist.name
-                    .split(" ")
-                    .map((word) => word[0])
-                    .join("")}
-                </span>
-              </div>
-              <div>
-                <b>{artist.name}</b>
-                <small>
-                  {genres.join(" · ")} · {artistTracks.length}{" "}
-                  {artistTracks.length === 1 ? "track" : "tracks"}
-                </small>
-              </div>
-              <span className="round-arrow">→</span>
+              <ArtistCard
+                name={artist.name}
+                genre={genres.join(" · ") || "Malawian music"}
+                imageSrc={imageSrc}
+                className="h-full w-full"
+              />
             </button>
           );
         })}
@@ -169,63 +142,64 @@ export function Artist({
     .map((track, index) => ({ track, index }))
     .filter(({ track }) => track.artistId === artist.id);
   const genres = [...new Set(artistTracks.map(({ track }) => track.genre))];
-  const initials = artist.name
-    .split(/\s+/)
-    .map((word) => word[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
-
   return (
     <div className="artist-profile">
       <section className="artist-hero">
-        <div className="artist-art">
-          <span>{initials}</span>
-          <div className="photo-label">Offline artist · {artist.name}</div>
+        <div className="artist-art p-6">
+          <img
+            src="/images/faith-mussa-portrait.jpg"
+            alt="Artist spotlight portrait, credited to Faith Mussa"
+            className="rounded-2xl"
+          />
+          <span className="photo-label">Artist portrait · {artist.name}</span>
         </div>
         <div className="artist-copy">
-          <span className="eyebrow light">Artist profile</span>
+          <span className="eyebrow light">Artist spotlight</span>
           <h1>{artist.name}</h1>
-          <div className="chips">
+          <div className="bg-[#1A5E37] py-3 px-6 rounded-full pb-3 text-base text-white font-[700]">
             {genres.map((genre) => (
               <span key={genre}>{genre}</span>
             ))}
           </div>
-          <p>
-            {artistTracks.length} track{artistTracks.length === 1 ? "" : "s"} by {artist.name} in
-            this local music collection.
+          <p className="text-[20px]">
+            Explore {artist.name}&apos;s sound through {artistTracks.length} rights-cleared track
+            {artistTracks.length === 1 ? "" : "s"} in the local collection.
           </p>
-          <AppButton
-            kind="primary"
-            icon="play"
+          <button
+            type="button"
+            className="artist-hero-play"
+            aria-label={`Play ${artist.name} mix`}
             onClick={() => {
               const firstTrack = artistTracks[0];
               if (firstTrack) onPlay(firstTrack.index);
             }}
           >
-            Play artist mix
-          </AppButton>
+            <img src="/buttons/AppButtonPlay.svg" alt="" aria-hidden="true" />
+          </button>
         </div>
       </section>
+
+      
       <section className="profile-tracks">
         <div className="section-heading">
           <h2>Tracks</h2>
           <span>Tap to play</span>
         </div>
-        {artistTracks.map(({ track, index }, i) => (
-          <button className="track-row" onClick={() => onPlay(index)} key={track.id}>
-            <span className="row-play">
-              <Icon name="play" />
-            </span>
-            <span className="row-number">0{i + 1}</span>
-            <span className="row-main">
-              <b>{track.title}</b>
-              <small>{track.genre}</small>
-            </span>
-            <span>{track.length}</span>
-            <Icon name="plus" />
-          </button>
-        ))}
+        {artistTracks.length > 0 ? (
+          <div className="track-grid artist-track-grid">
+            {artistTracks.map(({ track, index }, i) => (
+              <MusicCard
+                track={track}
+                index={index}
+                order={i + 1}
+                onPlay={onPlay}
+                key={track.id}
+              />
+            ))}
+          </div>
+        ) : (
+          <p className="empty-collection">No cleared tracks are available for this artist yet.</p>
+        )}
       </section>
     </div>
   );
