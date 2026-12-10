@@ -32,7 +32,7 @@ export default function MusicCard({ track, index, order, onPlay }: MusicCardProp
         </div>
         <span>{track.length}</span>
       </div>
-      <div className="pt-4 border-t border-white/20 w-full flex flex-row gap-3 items-center">
+      <div className="pt-3 border-t border-white/20 w-full flex flex-row gap-3 items-center">
         <span className="text-sm font-bold">{track.genre}</span>
         {track.album && (
           <>

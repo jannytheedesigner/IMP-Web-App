@@ -19,6 +19,7 @@ export default function App() {
   const [modal, setModal] = useState<Modal>(null);
   const [playing, setPlaying] = useState(false);
   const [current, setCurrent] = useState(0);
+  const [volume, setVolume] = useState(1);
   const [selectedArtistId, setSelectedArtistId] = useState<string | null>(null);
   const [language, setLanguage] = useState("English");
   const [largeText, setLargeText] = useState(false);
@@ -86,6 +87,17 @@ export default function App() {
     setProgress(0);
     go("now");
   };
+  const toggleSearchPlayback = (index: number) => {
+    if (!tracks[index]) return;
+    if (index === current) {
+      setPlaying((isPlaying) => !isPlaying);
+      return;
+    }
+
+    setCurrent(index);
+    setProgress(0);
+    setPlaying(true);
+  };
   const surprise = () => {
     if (tracks.length === 0) return;
     const i = (current + 2) % tracks.length;
@@ -112,6 +124,10 @@ export default function App() {
     });
   }, [current, playing, notify]);
 
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.volume = volume;
+  }, [volume]);
+
   const reportAudioError = () => {
     if (playbackErrorReported.current) return;
 
@@ -132,7 +148,7 @@ export default function App() {
     lowerControls ? "lower-controls" : "",
     contrast ? "high-contrast" : "",
   ].join(" ");
-  const hasChrome = screen !== "maintenance";
+  const hasChrome = screen !== "maintenance" && screen !== "attract";
 
   return (
     <div className={appClass}>
@@ -146,6 +162,8 @@ export default function App() {
           onLanguage={() => setModal("language")}
           onAccess={() => setModal("access")}
           language={language}
+          volume={volume}
+          onVolumeChange={setVolume}
           onLogoDown={() => {
             logoTimer.current = window.setTimeout(() => setModal("pin"), 5000);
           }}
@@ -221,11 +239,13 @@ export default function App() {
           <Search
             query={query}
             setQuery={setQuery}
-            onPlay={playTrack}
+            onTogglePlayback={toggleSearchPlayback}
             onArtist={(artistId: string) => {
               setSelectedArtistId(artistId);
               go("artist");
             }}
+            currentTrackIndex={current}
+            playing={playing}
           />
         )}
         {screen === "culture" && <Culture go={go} />}

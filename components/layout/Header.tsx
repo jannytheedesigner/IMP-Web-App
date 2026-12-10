@@ -1,6 +1,20 @@
 
 import React from "react";
-import { AppButton } from "../ui/Controls";
+import { AppButton, VolumeControl } from "../ui/Controls";
+
+type HeaderProps = {
+  onHome: () => void;
+  onBack: () => void;
+  onHelp: () => void;
+  onLanguage: () => void;
+  onAccess: () => void;
+  language: string;
+  screen: string;
+  onLogoDown: () => void;
+  onLogoUp: () => void;
+  volume: number;
+  onVolumeChange: (value: number) => void;
+};
 
 export function Header({
   onHome,
@@ -12,7 +26,9 @@ export function Header({
   screen,
   onLogoDown,
   onLogoUp,
-}: any) {
+  volume,
+  onVolumeChange,
+}: HeaderProps) {
   const headerButtonClass =
     "flex items-center justify-center shrink-0 w-fit h-fit";
 
@@ -56,7 +72,7 @@ export function Header({
         <AppButton
           icon="help"
           useImage
-          className={headerButtonClass}
+          className={`${headerButtonClass}`}
           onClick={onHelp}
           label="Help"
         />
@@ -69,20 +85,7 @@ export function Header({
           label="Accessibility"
         />
 
-        <AppButton
-          icon="globe"
-          useImage
-          className={``}
-          onClick={onLanguage}
-          label={`Language: ${language}`}
-        />
-
-        <AppButton
-          icon="volume"
-          useImage
-          className={`${headerButtonClass}`}
-          label="Volume"
-        />
+        <VolumeControl value={volume} onChange={onVolumeChange} />
       </div>
     </header>
   );

@@ -141,6 +141,55 @@ export function Icon({
   );
 }
 
+export function VolumeControl({
+  value,
+  onChange,
+}: {
+  value: number;
+  onChange: (value: number) => void;
+}) {
+  return (
+    <div className="volume-control" role="group" aria-label="Volume control">
+      <Icon name="volume" size={32} />
+      <input
+        type="range"
+        min="0"
+        max="1"
+        step="0.01"
+        value={value}
+        onChange={(event) => onChange(event.currentTarget.valueAsNumber)}
+        aria-label="Volume"
+        aria-valuetext={`${Math.round(value * 100)}%`}
+      />
+    </div>
+  );
+}
+
+export function PlayButtonPlain({
+  playing,
+  trackTitle,
+  onClick,
+}: {
+  playing: boolean;
+  trackTitle: string;
+  onClick: () => void;
+}) {
+  const action = playing ? "Pause" : "Play";
+
+  return (
+    <button
+      type="button"
+      className="play-button-plain"
+      onClick={onClick}
+      aria-label={`${action} ${trackTitle}`}
+      aria-pressed={playing}
+      title={`${action} ${trackTitle}`}
+    >
+      <Icon name={playing ? "pause" : "play"} size={26} />
+    </button>
+  );
+}
+
 export function AppButton({
   icon,
   children,

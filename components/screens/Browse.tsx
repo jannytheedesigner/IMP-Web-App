@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { catalogue } from "../../lib/catalogue";
 import { tracks, cultureCards } from "../../src/appData";
 import type { Screen } from "../../src/appData";
-import { Icon, AppButton } from "../ui/Controls";
+import { Icon, AppButton, PlayButtonPlain } from "../ui/Controls";
 import { Page } from "../ui/Content";
 import ArtistCard from "../cards/ArtistCard";
 import MusicCard from "../cards/MusicCard";
@@ -346,13 +346,17 @@ export function Instrument({ onBackToMusic, notify }: any) {
 export function Search({
   query,
   setQuery,
-  onPlay,
+  onTogglePlayback,
   onArtist,
+  currentTrackIndex,
+  playing,
 }: {
   query: string;
   setQuery: React.Dispatch<React.SetStateAction<string>>;
-  onPlay: (index: number) => void;
+  onTogglePlayback: (index: number) => void;
   onArtist: (artistId: string) => void;
+  currentTrackIndex: number;
+  playing: boolean;
 }) {
   const keys = [
     "Q",
@@ -456,24 +460,24 @@ export function Search({
                 <>
                   {trackMatches.length > 0 && (
                     <>
-                      <h3>Tracks</h3>
+                      <p className="text-2xl font-[700] uppercase mb-3 text-[#EEAE42]">Tracks</p>
                       {trackMatches.map(({ track, index }) => (
-                        <button
-                          className="result-row"
-                          onClick={() => onPlay(index)}
+                        <div
+                          className="result-row search-track-row"
                           key={track.id}
                         >
-                          <img className="result-cover" src={track.coverArt} alt="" />
-                          <span>
-                            <b>{track.title}</b>
+                          <span className="search-track-copy flex flex-col gap-1">
+                            <b className="truncate">{track.title}</b>
                             <small>
                               {track.artist} · {track.genre}
                             </small>
                           </span>
-                          <span className="row-play">
-                            <Icon name="play" />
-                          </span>
-                        </button>
+                          <PlayButtonPlain
+                            playing={playing && currentTrackIndex === index}
+                            trackTitle={track.title}
+                            onClick={() => onTogglePlayback(index)}
+                          />
+                        </div>
                       ))}
                     </>
                   )}
