@@ -1,10 +1,12 @@
 
 import React from "react";
-import { AppButton, VolumeControl } from "../ui/Controls";
+import playButtonPlain from "../Buttons/PlayButtonPlain.svg";
+import { AppButton, Icon, VolumeControl } from "../ui/Controls";
 
 type HeaderProps = {
   onHome: () => void;
   onBack: () => void;
+  onSearch: () => void;
   onHelp: () => void;
   onLanguage: () => void;
   onAccess: () => void;
@@ -19,6 +21,7 @@ type HeaderProps = {
 export function Header({
   onHome,
   onBack,
+  onSearch,
   onHelp,
   onLanguage,
   onAccess,
@@ -31,6 +34,12 @@ export function Header({
 }: HeaderProps) {
   const headerButtonClass =
     "flex items-center justify-center shrink-0 w-fit h-fit";
+  const playButtonUrl =
+    typeof playButtonPlain === "string" ? playButtonPlain : playButtonPlain.src;
+  const searchButtonMaskStyle = {
+    maskImage: `url("${playButtonUrl}")`,
+    WebkitMaskImage: `url("${playButtonUrl}")`,
+  };
 
   return (
     <header className={`topbar ${screen === "attract" ? "welcome-header" : ""}`}>
@@ -69,6 +78,23 @@ export function Header({
       </div>
 
       <div className="topbar-actions">
+        <button
+          type="button"
+          className="nav-button relative flex shrink-0 items-center justify-center border-0 bg-transparent p-0 text-white transition-[filter,transform] duration-[160ms] ease-[ease] hover:-translate-y-0.5 hover:brightness-[1.08] active:translate-y-0"
+          onClick={onSearch}
+          aria-label="Search"
+          title="Search"
+        >
+          <span
+            className="absolute inset-0 bg-[#1a5e37] [mask-position:center] [mask-repeat:no-repeat] [mask-size:100%_100%]"
+            style={searchButtonMaskStyle}
+            aria-hidden="true"
+          />
+          <span className="relative">
+            <Icon name="search" size={28} />
+          </span>
+        </button>
+
         <AppButton
           icon="help"
           useImage

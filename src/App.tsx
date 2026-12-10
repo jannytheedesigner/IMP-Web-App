@@ -158,6 +158,7 @@ export default function App() {
           screen={screen}
           onHome={() => go("home")}
           onBack={back}
+          onSearch={() => go("search")}
           onHelp={() => setModal("help")}
           onLanguage={() => setModal("language")}
           onAccess={() => setModal("access")}
