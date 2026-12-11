@@ -1,5 +1,7 @@
 
 import React from "react";
+import appButtonBase from "../Buttons/AppButtonBase.svg";
+import playButtonPlain from "../Buttons/PlayButtonPlain.svg";
 
 const icons: Record<string, React.ReactNode> = {
   home: (
@@ -38,10 +40,23 @@ const icons: Record<string, React.ReactNode> = {
       <path d="M17 9c1.5 1.7 1.5 4.3 0 6" />
     </>
   ),
+  "volume-muted": (
+    <>
+      <path d="M5 10v4h4l5 4V6l-5 4Z" />
+      <path d="m17 9 4 6m0-6-4 6" />
+    </>
+  ),
   help: (
     <>
       <circle cx="12" cy="12" r="9" />
       <path d="M9.8 9a2.4 2.4 0 1 1 3 2.3c-.8.3-.8 1.2-.8 1.7M12 17h.01" />
+    </>
+  ),
+  "life-buoy": (
+    <>
+      <circle cx="12" cy="12" r="10" />
+      <circle cx="12" cy="12" r="4" />
+      <path d="m4.93 4.93 4.24 4.24m5.66 5.66 4.24 4.24m0-14.14-4.24 4.24m-5.66 5.66-4.24 4.24" />
     </>
   ),
   globe: (
@@ -54,6 +69,12 @@ const icons: Record<string, React.ReactNode> = {
     <>
       <circle cx="12" cy="5" r="2" />
       <path d="M5 9h14M12 7v6M8 21l4-8 4 8" />
+    </>
+  ),
+  translate: (
+    <>
+      <circle cx="11" cy="3" r="1" />
+      <path d="M5 6h13M8 9l7 7m0-7-7 7M14 22l4.5-11L23 22m-7-4h5" />
     </>
   ),
   search: (
@@ -148,9 +169,25 @@ export function VolumeControl({
   value: number;
   onChange: (value: number) => void;
 }) {
+  const lastAudibleVolume = React.useRef(value > 0 ? value : 1);
+  const isMuted = value === 0;
+
+  React.useEffect(() => {
+    if (value > 0) lastAudibleVolume.current = value;
+  }, [value]);
+
   return (
     <div className="volume-control" role="group" aria-label="Volume control">
-      <Icon name="volume" size={32} />
+      <button
+        type="button"
+        className="volume-mute-button"
+        onClick={() => onChange(isMuted ? lastAudibleVolume.current : 0)}
+        aria-label={isMuted ? "Unmute audio" : "Mute audio"}
+        aria-pressed={isMuted}
+        title={isMuted ? "Unmute audio" : "Mute audio"}
+      >
+        <Icon name={isMuted ? "volume-muted" : "volume"} size={32} />
+      </button>
       <input
         type="range"
         min="0"
@@ -186,6 +223,67 @@ export function PlayButtonPlain({
       title={`${action} ${trackTitle}`}
     >
       <Icon name={playing ? "pause" : "play"} size={26} />
+    </button>
+  );
+}
+
+const iconTextButtonStyles = {
+  base: "bg-[#1A5E37]",
+  iconBase: "bg-[#000000]",
+  icon: "text-[#BFDFCD]",
+};
+
+const appButtonBaseUrl =
+  typeof appButtonBase === "string" ? appButtonBase : appButtonBase.src;
+const playButtonPlainUrl =
+  typeof playButtonPlain === "string" ? playButtonPlain : playButtonPlain.src;
+
+const appButtonBaseMaskStyle = {
+  maskImage: `url("${appButtonBaseUrl}")`,
+  WebkitMaskImage: `url("${appButtonBaseUrl}")`,
+};
+const playButtonPlainMaskStyle = {
+  maskImage: `url("${playButtonPlainUrl}")`,
+  WebkitMaskImage: `url("${playButtonPlainUrl}")`,
+};
+
+export function IconTextButton({
+  icon,
+  label,
+  onClick,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className="relative flex h-[72px] w-fit shrink-0 flex-row items-center border-0 bg-transparent p-0 text-white transition-[filter,transform] duration-[160ms] ease-[ease] hover:-translate-y-0.5 hover:brightness-[1.08] active:translate-y-0"
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+    >
+      <span className="relative z-0 flex h-[72px] w-[193px] shrink-0 items-center justify-center">
+        <span
+          className={`absolute inset-0 ${iconTextButtonStyles.base} [mask-position:center] [mask-repeat:no-repeat] [mask-size:100%_100%]`}
+          style={appButtonBaseMaskStyle}
+          aria-hidden="true"
+        />
+        <span className="relative z-[1] whitespace-nowrap px-4 text-[20px] font-[700] mr-3 text-white">
+          {label}
+        </span>
+      </span>
+      <span className="relative z-10 -ml-[30px] grid size-[72px] shrink-0 place-items-center">
+        <span
+          className={`absolute inset-0 ${iconTextButtonStyles.iconBase} [mask-position:center] [mask-repeat:no-repeat] [mask-size:100%_100%]`}
+          style={playButtonPlainMaskStyle}
+          aria-hidden="true"
+        />
+        <span className={`relative z-[1] ${iconTextButtonStyles.icon}`}>
+          {icon}
+        </span>
+      </span>
     </button>
   );
 }

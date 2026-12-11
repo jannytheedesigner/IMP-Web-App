@@ -1,14 +1,13 @@
 import welcomingBackground from "./welcoming-bg.jpg";
-import baseButton from "../Buttons/AppButtonBase.svg";
-import { Icon } from "../ui/Controls";
+import tapToStartButton from "../Buttons/TapToStartButton.svg";
+import musicCultureButton from "../Buttons/MusicCultureButton.svg";
 
-const baseButtonUrl = typeof baseButton === "string" ? baseButton : baseButton.src;
-const baseButtonMaskStyle = {
-  maskImage: `url("${baseButtonUrl}")`,
-  WebkitMaskImage: `url("${baseButtonUrl}")`,
-};
+const tapToStartButtonUrl =
+  typeof tapToStartButton === "string" ? tapToStartButton : tapToStartButton.src;
+const musicCultureButtonUrl =
+  typeof musicCultureButton === "string" ? musicCultureButton : musicCultureButton.src;
 
-export function Attract({ onStart }: { onStart: () => void }) {
+export function Attract({ onStart, onCulture }: { onStart: () => void; onCulture: () => void }) {
   return (
     <section
       className="relative block h-full w-full overflow-hidden bg-[#10221b] p-0 text-left"
@@ -19,10 +18,7 @@ export function Attract({ onStart }: { onStart: () => void }) {
         src={welcomingBackground.src}
         alt=""
       />
-      <div
-        className="absolute inset-0 z-[1] bg-[rgba(0,0,0,0.28)]"
-        aria-hidden="true"
-      />
+      <div className="absolute inset-0 z-[1] bg-[rgba(0,0,0,0.28)]" aria-hidden="true" />
       <div className="absolute left-1/2 top-8 z-[2] flex h-[100px] w-fit scale-120 -translate-x-1/2 items-center justify-center rounded-[28px] bg-white px-[42px] pt-[18px] pb-[14px] shadow-[0_12px_30px_rgba(0,0,0,0.18)]">
         <img
           className="block max-h-[50px] w-full object-contain"
@@ -48,30 +44,34 @@ export function Attract({ onStart }: { onStart: () => void }) {
         </h1>
         <div className="flex flex-wrap items-center justify-center gap-5">
           <button
-            className="relative flex h-[72px] w-[236px] cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-[21px] font-extrabold text-white transition-[filter,transform] duration-[160ms] ease-[ease] hover:-translate-y-0.5 hover:brightness-[1.08] active:translate-y-0"
+            className="relative h-[72px] w-[250px] cursor-pointer border-0 bg-transparent p-0 text-[20px] font-extrabold text-white transition-[filter,transform] duration-[160ms] ease-[ease] hover:-translate-y-0.5 hover:brightness-[1.08] active:translate-y-0"
             type="button"
             onClick={onStart}
           >
-            <span
-              className="absolute inset-0 bg-[#da3931] [mask-position:center] [mask-repeat:no-repeat] [mask-size:100%_100%]"
-              style={baseButtonMaskStyle}
+            <img
+              className="absolute inset-0 h-full w-full"
+              src={tapToStartButtonUrl}
+              alt=""
               aria-hidden="true"
             />
-            <span className="relative flex items-center justify-center gap-[14px]">
-              Tap to Start <Icon name="play" size={18} />
+            <span className="absolute inset-y-0 left-0 flex w-[76%] items-center justify-center px-2">
+              Tap to Start
             </span>
           </button>
           <button
-            className="relative flex h-[72px] w-[236px] cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-[21px] font-extrabold text-white transition-[filter,transform] duration-[160ms] ease-[ease] hover:-translate-y-0.5 hover:brightness-[1.08] active:translate-y-0"
+            className="relative h-[72px] w-[250px] cursor-pointer border-0 bg-transparent p-0 text-[20px] font-extrabold text-white transition-[filter,transform] duration-[160ms] ease-[ease] hover:-translate-y-0.5 hover:brightness-[1.08] active:translate-y-0"
             type="button"
-            onClick={onStart}
+            onClick={onCulture}
           >
-            <span
-              className="absolute inset-0 bg-[#1a5e37] [mask-position:center] [mask-repeat:no-repeat] [mask-size:100%_100%]"
-              style={baseButtonMaskStyle}
+            <img
+              className="absolute inset-0 h-full w-full"
+              src={musicCultureButtonUrl}
+              alt=""
               aria-hidden="true"
             />
-            <span className="relative">Music History</span>
+            <span className="absolute inset-y-0 left-0 flex w-[76%] items-center justify-center px-2">
+              Music Culture
+            </span>
           </button>
         </div>
       </div>

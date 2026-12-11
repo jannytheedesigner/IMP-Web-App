@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { ArrowRight } from "lucide-react";
 import { catalogue } from "../../lib/catalogue";
 import { tracks, cultureCards } from "../../src/appData";
 import type { Screen } from "../../src/appData";
@@ -27,12 +28,9 @@ export function Genres({ onSelect }: { onSelect: (s: string) => void }) {
               <b>{name}</b>
               <small>{description}</small>
             </div>
-            <img
-              className="genre-arrow-button"
-              src="/buttons/ArrowButton.svg"
-              alt=""
-              aria-hidden="true"
-            />
+            <span className="genre-arrow-button" aria-hidden="true">
+              <ArrowRight size={22} strokeWidth={2} />
+            </span>
           </button>
         ))}
       </div>
@@ -41,9 +39,9 @@ export function Genres({ onSelect }: { onSelect: (s: string) => void }) {
 }
 
 export function Tracks({ title, onPlay }: { title: string; onPlay: (i: number) => void }) {
-  const collectionTracks = tracks.map((track, index) => ({ track, index })).filter(
-    ({ track }) => title === "Featured playlists" || track.genre === title,
-  );
+  const collectionTracks = tracks
+    .map((track, index) => ({ track, index }))
+    .filter(({ track }) => title === "Featured playlists" || track.genre === title);
   const collection = title === "Afro-fusion" ? "Sounds of the Lake" : title;
   return (
     <Page
@@ -82,42 +80,69 @@ export function Tracks({ title, onPlay }: { title: string; onPlay: (i: number) =
 }
 
 export function Artists({ onArtist }: { onArtist: (artistId: string) => void }) {
+  const [query, setQuery] = useState("");
   const artists = catalogue.artists
-    .filter((artist) => tracks.some((track) => track.artistId === artist.id))
-    .sort((left, right) => left.name.localeCompare(right.name));
+    .map((artist) => {
+      const artistTracks = tracks.filter((track) => track.artistId === artist.id);
+      return {
+        artist,
+        artistTracks,
+        genres: [...new Set(artistTracks.map((track) => track.genre))],
+      };
+    })
+    .filter(({ artistTracks }) => artistTracks.length > 0)
+    .sort((left, right) => left.artist.name.localeCompare(right.artist.name));
+  const normalizedQuery = query.trim().toLocaleLowerCase();
+  const filteredArtists = artists.filter(({ artist, genres }) =>
+    `${artist.name} ${genres.join(" ")}`.toLocaleLowerCase().includes(normalizedQuery),
+  );
+  const artistCount = normalizedQuery
+    ? `${filteredArtists.length} of ${artists.length} artists`
+    : `A–Z · ${artists.length} artists`;
 
   return (
-    <Page
-      title="Voices of the warm heart"
-      eyebrow="Artist directory"
-      aside={`A–Z · ${artists.length} artists`}
-    >
-      <div className="artist-grid">
-        {artists.map((artist) => {
-          const artistTracks = tracks.filter((track) => track.artistId === artist.id);
-          const genres = [...new Set(artistTracks.map((track) => track.genre))];
-          const imageSrc =
-            artist.id === "Gwamba"
-              ? "/images/gwamba-portrait.jpg"
-              : "/images/sample-cover.svg";
-
-          return (
-            <button
-              className="artist-card"
-              onClick={() => onArtist(artist.id)}
-              key={artist.id}
-              aria-label={`View ${artist.name}, ${genres.join(", ")}, ${artistTracks.length} tracks`}
-            >
-              <ArtistCard
-                name={artist.name}
-                genre={genres.join(" · ") || "Malawian music"}
-                imageSrc={imageSrc}
-                className="h-full w-full"
-              />
-            </button>
-          );
-        })}
+    <Page title="Voices of the warm heart" eyebrow="Artist directory" aside={artistCount}>
+      <div className="artist-directory-search">
+        <Icon name="search" size={24} />
+        <input
+          type="search"
+          aria-label="Search artists by name or genre"
+          placeholder="Search artists by name or genre"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+        {query && (
+          <button type="button" onClick={() => setQuery("")} aria-label="Clear artist search">
+            Clear
+          </button>
+        )}
       </div>
+      {filteredArtists.length > 0 ? (
+        <div className="artist-grid">
+          {filteredArtists.map(({ artist, artistTracks, genres }) => {
+            const imageSrc =
+              artist.id === "Gwamba" ? "/images/gwamba-portrait.jpg" : "/images/sample-cover.svg";
+
+            return (
+              <button
+                className="artist-card"
+                onClick={() => onArtist(artist.id)}
+                key={artist.id}
+                aria-label={`View ${artist.name}, ${genres.join(", ")}, ${artistTracks.length} tracks`}
+              >
+                <ArtistCard
+                  name={artist.name}
+                  genre={genres.join(" · ") || "Malawian music"}
+                  imageSrc={imageSrc}
+                  className="h-full w-full"
+                />
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <p className="empty-collection">No artists match "{query}". Try another name or genre.</p>
+      )}
     </Page>
   );
 }
@@ -133,7 +158,9 @@ export function Artist({
   if (!artist) {
     return (
       <Page title="Artist unavailable" eyebrow="Artist profile" aside="Return to the directory">
-        <p className="empty-collection">Choose an artist from the directory to view their tracks.</p>
+        <p className="empty-collection">
+          Choose an artist from the directory to view their tracks.
+        </p>
       </Page>
     );
   }
@@ -179,7 +206,6 @@ export function Artist({
         </div>
       </section>
 
-      
       <section className="profile-tracks">
         <div className="section-heading">
           <h2>Tracks</h2>
@@ -188,13 +214,7 @@ export function Artist({
         {artistTracks.length > 0 ? (
           <div className="track-grid artist-track-grid">
             {artistTracks.map(({ track, index }, i) => (
-              <MusicCard
-                track={track}
-                index={index}
-                order={i + 1}
-                onPlay={onPlay}
-                key={track.id}
-              />
+              <MusicCard track={track} index={index} order={i + 1} onPlay={onPlay} key={track.id} />
             ))}
           </div>
         ) : (
@@ -212,21 +232,28 @@ export function Culture({ go }: { go: (s: Screen) => void }) {
 
   return (
     <Page
-      title="More than music"
-      eyebrow="Culture corner"
+      title="Culture Corner"
+      eyebrow="Malawian experience"
       aside="Tap a story · Hear a word · Play an instrument"
       className="culture-page"
     >
-      <section className="culture-feature">
-        <div>
-          <span className="eyebrow light">Interactive experience</span>
-          <h2>Make a Malawian rhythm</h2>
-          <p>
+      <section className="relative flex aspect-[5.02/1] h-auto min-h-[184px] items-center overflow-hidden rounded-[17px] border-0 bg-[#1a5e37] bg-[url('/app-illustrations/CultureCornerScreen/MalwianRythmBg.svg')] bg-cover bg-center bg-no-repeat px-[clamp(30px,2.7cqw,52px)] py-[clamp(28px,4.7cqw,52px)] max-[560px]:aspect-auto max-[560px]:min-h-[210px] max-[560px]:px-5 max-[560px]:py-6">
+        <div className="relative z-[1] max-w-full max-[560px]:w-auto">
+          <span className="eyebrow light !text-[11px] !leading-[1.2]">Interactive experience</span>
+          <h2 className="mb-[5px] mt-[2px] text-[52px] leading-[1.08]">
+            Make a Malawian rhythm
+          </h2>
+          <p className="my-4 max-w-[650px] text-xl leading-[1.4] text-[rgba(255,255,255,0.88)]">
             Tap kalimba keys, layer ngoma drums and shake the beat. No musical experience needed.
           </p>
-          <AppButton kind="primary" icon="play" onClick={() => go("instrument")}>
-            Open instrument playground
-          </AppButton>
+          <button
+            type="button"
+            className="inline-flex py-6 px-12 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full border-0 bg-[#f2b83d]  text-[18px] font-bold text-[#111711] shadow-[0_8px_24px_rgba(243,183,43,0.14)] transition-[filter,transform] duration-150 hover:brightness-105 active:scale-[0.965]"
+            onClick={() => go("instrument")}
+          >
+            <Icon name="play" size={14} />
+            <span>Open instrument playground</span>
+          </button>
         </div>
       </section>
       <div className="culture-board">
@@ -242,10 +269,12 @@ export function Culture({ go }: { go: (s: Screen) => void }) {
           </div>
         </article>
         <article className="culture-card culture-map">
-          <span className="culture-map-art" aria-hidden="true">
-            <i />
-            <i />
-          </span>
+          <img
+            className="culture-map-art"
+            src="/app-illustrations/CultureCornerScreen/TapARegion.png"
+            alt=""
+            aria-hidden="true"
+          />
           <div className="culture-map-copy">
             <span className="culture-type">Music map</span>
             <h2>Tap a region</h2>
@@ -462,10 +491,7 @@ export function Search({
                     <>
                       <p className="text-2xl font-[700] uppercase mb-3 text-[#EEAE42]">Tracks</p>
                       {trackMatches.map(({ track, index }) => (
-                        <div
-                          className="result-row search-track-row"
-                          key={track.id}
-                        >
+                        <div className="result-row search-track-row" key={track.id}>
                           <span className="search-track-copy flex flex-col gap-1">
                             <b className="truncate">{track.title}</b>
                             <small>

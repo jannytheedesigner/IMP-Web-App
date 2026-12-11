@@ -4,7 +4,15 @@ import type { Screen, Modal } from "./appData";
 import { Header } from "../components/layout/Header";
 import { Attract } from "../components/screens/Attract";
 import { Home } from "../components/screens/Home";
-import { Genres, Tracks, Artists, Artist, Culture, Instrument, Search } from "../components/screens/Browse";
+import {
+  Genres,
+  Tracks,
+  Artists,
+  Artist,
+  Culture,
+  Instrument,
+  Search,
+} from "../components/screens/Browse";
 import { NowPlaying, MiniPlayer } from "../components/player/Player";
 import { Help, LanguageModal, Accessibility, Queue, Pin, Idle } from "../components/modals/Modals";
 import { Admin, Maintenance, About, DesignSystem } from "../components/screens/Admin";
@@ -20,6 +28,7 @@ export default function App() {
   const [playing, setPlaying] = useState(false);
   const [current, setCurrent] = useState(0);
   const [volume, setVolume] = useState(1);
+  const [duration, setDuration] = useState(tracks[0]?.duration ?? 0);
   const [selectedArtistId, setSelectedArtistId] = useState<string | null>(null);
   const [language, setLanguage] = useState("English");
   const [largeText, setLargeText] = useState(false);
@@ -30,6 +39,7 @@ export default function App() {
   const [query, setQuery] = useState("");
   const [selectedGenre, setSelectedGenre] = useState("Afro-fusion");
   const [progress, setProgress] = useState(0);
+  const [miniPlayerHidden, setMiniPlayerHidden] = useState(false);
   const [queue, setQueue] = useState<(typeof tracks)[number][]>([]);
   const [pin, setPin] = useState("");
   const logoTimer = useRef<number | null>(null);
@@ -45,13 +55,19 @@ export default function App() {
       const scale = width / DESIGN_WIDTH;
       const renderedWidth = DESIGN_WIDTH * scale;
       const renderedHeight = DESIGN_HEIGHT * scale;
+      const offsetX = Math.max(0, (width - renderedWidth) / 2);
+      const offsetY = Math.max(0, (height - renderedHeight) / 2);
       const rootStyle = root.style;
 
       rootStyle.setProperty("--app-scale", String(scale));
       rootStyle.setProperty("--app-rendered-width", `${renderedWidth}px`);
       rootStyle.setProperty("--app-rendered-height", `${renderedHeight}px`);
-      rootStyle.setProperty("--app-offset-x", `${Math.max(0, (width - renderedWidth) / 2)}px`);
-      rootStyle.setProperty("--app-offset-y", `${Math.max(0, (height - renderedHeight) / 2)}px`);
+      rootStyle.setProperty("--app-offset-x", `${offsetX}px`);
+      rootStyle.setProperty("--app-offset-y", `${offsetY}px`);
+      rootStyle.setProperty(
+        "--app-viewport-bottom",
+        `${(offsetY + renderedHeight - height + 18) / scale}px`,
+      );
     };
 
     updateScale();
@@ -86,6 +102,28 @@ export default function App() {
     setPlaying(true);
     setProgress(0);
     go("now");
+  };
+  const seekTo = (time: number) => {
+    const audio = audioRef.current;
+    if (!audio || !Number.isFinite(time)) return;
+
+    const fallbackDuration = tracks[current]?.duration ?? 0;
+    const seekDuration =
+      Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : fallbackDuration;
+    const seekTime = Math.min(Math.max(0, time), seekDuration);
+
+    audio.currentTime = seekTime;
+    setProgress(seekTime);
+  };
+  const nextTrack = () => {
+    if (tracks.length === 0) return;
+    setProgress(0);
+    setCurrent((index) => (index + 1) % tracks.length);
+  };
+  const previousTrack = () => {
+    if (tracks.length === 0) return;
+    setProgress(0);
+    setCurrent((index) => (index + tracks.length - 1) % tracks.length);
   };
   const toggleSearchPlayback = (index: number) => {
     if (!tracks[index]) return;
@@ -128,6 +166,10 @@ export default function App() {
     if (audioRef.current) audioRef.current.volume = volume;
   }, [volume]);
 
+  useEffect(() => {
+    setDuration(tracks[current]?.duration ?? 0);
+  }, [current]);
+
   const reportAudioError = () => {
     if (playbackErrorReported.current) return;
 
@@ -138,12 +180,46 @@ export default function App() {
   };
 
   useEffect(() => {
-    screenContentRef.current?.scrollTo({ top: 0 });
+    const content = screenContentRef.current;
+    if (!content) return;
+
+    content.scrollTop = 0;
+    setMiniPlayerHidden(false);
+
+    let previousScrollTop = 0;
+    let accumulatedScroll = 0;
+    let lastDirection = 0;
+    const handleScroll = () => {
+      const scrollTop = content.scrollTop;
+      const delta = scrollTop - previousScrollTop;
+      previousScrollTop = scrollTop;
+
+      if (scrollTop <= 0) {
+        accumulatedScroll = 0;
+        setMiniPlayerHidden(false);
+        return;
+      }
+
+      if (document.activeElement?.closest(".mini-player")) return;
+
+      const direction = Math.sign(delta);
+      if (direction === 0) return;
+      if (direction !== lastDirection) {
+        accumulatedScroll = 0;
+        lastDirection = direction;
+      }
+
+      accumulatedScroll += delta;
+      if (accumulatedScroll >= 14) setMiniPlayerHidden(true);
+      if (accumulatedScroll <= -10) setMiniPlayerHidden(false);
+    };
+
+    content.addEventListener("scroll", handleScroll, { passive: true });
+    return () => content.removeEventListener("scroll", handleScroll);
   }, [screen]);
 
   const appClass = [
     "app-shell",
-    screen === "culture" ? "culture-view" : "",
     largeText ? "large-text" : "",
     lowerControls ? "lower-controls" : "",
     contrast ? "high-contrast" : "",
@@ -174,7 +250,9 @@ export default function App() {
         />
       )}
       <main ref={screenContentRef} className={hasChrome ? "screen chrome" : "screen"}>
-        {screen === "attract" && <Attract onStart={() => go("home")} />}
+        {screen === "attract" && (
+          <Attract onStart={() => go("home")} onCulture={() => go("culture")} />
+        )}
         {screen === "home" && (
           <Home
             language={language}
@@ -210,20 +288,10 @@ export default function App() {
             playing={playing}
             setPlaying={setPlaying}
             progress={progress}
-            onSeek={(time: number) => {
-              const audio = audioRef.current;
-              if (!audio) return;
-              audio.currentTime = time;
-              setProgress(time);
-            }}
-            onNext={() => {
-              setProgress(0);
-              setCurrent((current + 1) % tracks.length);
-            }}
-            onPrev={() => {
-              setProgress(0);
-              setCurrent((current + tracks.length - 1) % tracks.length);
-            }}
+            duration={duration}
+            onSeek={seekTo}
+            onNext={nextTrack}
+            onPrev={previousTrack}
             onQueue={() => setModal("queue")}
             onAdd={() => {
               setQueue((q) => [...q, tracks[(current + 1) % tracks.length]]);
@@ -266,25 +334,39 @@ export default function App() {
         {screen === "maintenance" && <Maintenance onReturn={() => go("attract")} />}
       </main>
 
-      {hasChrome &&
-        tracks.length > 0 &&
-        !["attract", "now", "admin", "system", "culture"].includes(screen) && (
+      {hasChrome && screen !== "now" && tracks.length > 0 && (
         <MiniPlayer
           track={tracks[current]}
           playing={playing}
+          progress={progress}
+          duration={duration}
+          onSeek={seekTo}
           onToggle={() => setPlaying(!playing)}
+          onPrevious={previousTrack}
+          onNext={nextTrack}
           onOpen={() => go("now")}
           lower={lowerControls}
+          isHidden={miniPlayerHidden}
         />
-        )}
+      )}
       <audio
         ref={audioRef}
         src={tracks[current]?.filePath}
         preload="none"
-        onTimeUpdate={(event) => setProgress(event.currentTarget.currentTime)}
+        onTimeUpdate={(event) => {
+          const currentTime = event.currentTarget.currentTime;
+          if (Number.isFinite(currentTime)) setProgress(currentTime);
+        }}
+        onLoadedMetadata={(event) => {
+          const actualDuration = event.currentTarget.duration;
+          setDuration(
+            Number.isFinite(actualDuration) && actualDuration > 0
+              ? actualDuration
+              : (tracks[current]?.duration ?? 0),
+          );
+        }}
         onEnded={() => {
-          setProgress(0);
-          setCurrent((index) => (index + 1) % tracks.length);
+          nextTrack();
         }}
         onError={reportAudioError}
         aria-hidden="true"
