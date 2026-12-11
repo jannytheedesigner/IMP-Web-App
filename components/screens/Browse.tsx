@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { catalogue } from "../../lib/catalogue";
 import { tracks, cultureCards } from "../../src/appData";
+import { cultureSections } from "../../src/cultureData";
 import type { Screen } from "../../src/appData";
 import { Icon, AppButton, PlayButtonPlain } from "../ui/Controls";
 import { Page } from "../ui/Content";
@@ -39,16 +40,47 @@ export function Genres({ onSelect }: { onSelect: (s: string) => void }) {
 }
 
 export function Tracks({ title, onPlay }: { title: string; onPlay: (i: number) => void }) {
+  const [query, setQuery] = useState("");
   const collectionTracks = tracks
     .map((track, index) => ({ track, index }))
     .filter(({ track }) => title === "Featured playlists" || track.genre === title);
+  const normalizedQuery = query.trim().toLocaleLowerCase();
+  const filteredTracks = collectionTracks.filter(({ track }) =>
+    `${track.title} ${track.artist} ${track.album ?? ""}`
+      .toLocaleLowerCase()
+      .includes(normalizedQuery),
+  );
   const collection = title === "Afro-fusion" ? "Sounds of the Lake" : title;
+
+  useEffect(() => {
+    setQuery("");
+  }, [title]);
+
   return (
     <Page
       title={collection}
       eyebrow="Collection"
-      aside={`${collectionTracks.length} tracks · Swipe to explore`}
+      aside={
+        normalizedQuery
+          ? `${filteredTracks.length} of ${collectionTracks.length} tracks · Swipe to explore`
+          : `${collectionTracks.length} tracks · Swipe to explore`
+      }
     >
+      <div className="artist-directory-search">
+        <Icon name="search" size={24} />
+        <input
+          type="search"
+          aria-label={`Search songs in ${collection}`}
+          placeholder={`Search songs in ${collection}`}
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+        {query && (
+          <button type="button" onClick={() => setQuery("")} aria-label="Clear song search">
+            Clear
+          </button>
+        )}
+      </div>
       <div className="collection-intro">
         <div>
           <span className="badge">Editor’s pick · Start here</span>
@@ -58,22 +90,26 @@ export function Tracks({ title, onPlay }: { title: string; onPlay: (i: number) =
           kind="primary"
           icon="play"
           onClick={() => {
-            const firstTrack = collectionTracks[0];
+            const firstTrack = filteredTracks[0];
             if (firstTrack) onPlay(firstTrack.index);
           }}
-          disabled={collectionTracks.length === 0}
+          disabled={filteredTracks.length === 0}
         >
           Play collection
         </AppButton>
       </div>
-      {collectionTracks.length > 0 ? (
+      {filteredTracks.length > 0 ? (
         <div className="track-grid">
-          {collectionTracks.map(({ track, index }, i) => (
+          {filteredTracks.map(({ track, index }, i) => (
             <MusicCard track={track} index={index} order={i + 1} onPlay={onPlay} key={track.id} />
           ))}
         </div>
       ) : (
-        <p className="empty-collection">No cleared tracks are available in this genre yet.</p>
+        <p className="empty-collection">
+          {normalizedQuery
+            ? `No songs in ${collection} match "${query}". Try another search.`
+            : "No cleared tracks are available in this genre yet."}
+        </p>
       )}
     </Page>
   );
@@ -225,7 +261,13 @@ export function Artist({
   );
 }
 
-export function Culture({ go }: { go: (s: Screen) => void }) {
+export function Culture({
+  go,
+  onSelect,
+}: {
+  go: (s: Screen) => void;
+  onSelect: (sectionId: string) => void;
+}) {
   const [storyTitle, storyType, storyDescription] = cultureCards[2];
   const [, languageType, languageDescription] = cultureCards[4];
   const [historyTitle, historyType, historyDescription] = cultureCards[5];
@@ -257,7 +299,12 @@ export function Culture({ go }: { go: (s: Screen) => void }) {
         </div>
       </section>
       <div className="culture-board">
-        <article className="culture-card culture-story">
+        <button
+          type="button"
+          className="culture-card culture-story"
+          onClick={() => onSelect("gule-wamkulu")}
+          aria-label={`Explore ${storyTitle}`}
+        >
           <div>
             <span className="culture-type">{storyType}</span>
             <h2>{storyTitle}</h2>
@@ -267,8 +314,13 @@ export function Culture({ go }: { go: (s: Screen) => void }) {
               <span className="culture-arrow">→</span>
             </span>
           </div>
-        </article>
-        <article className="culture-card culture-map">
+        </button>
+        <button
+          type="button"
+          className="culture-card culture-map"
+          onClick={() => onSelect("music-map")}
+          aria-label="Explore music across Malawi by region"
+        >
           <img
             className="culture-map-art"
             src="/app-illustrations/CultureCornerScreen/TapARegion.png"
@@ -282,9 +334,13 @@ export function Culture({ go }: { go: (s: Screen) => void }) {
             <span className="culture-explore">Explore</span>
           </div>
           <span className="culture-arrow">→</span>
-        </article>
+        </button>
         <div className="culture-small-grid">
-          <article className="culture-card culture-small">
+          <button
+            type="button"
+            className="culture-card culture-small"
+            onClick={() => onSelect("languages")}
+          >
             <span className="culture-type">{languageType}</span>
             <h2>Language &amp; greeting</h2>
             <p>{languageDescription}</p>
@@ -292,8 +348,12 @@ export function Culture({ go }: { go: (s: Screen) => void }) {
               Explore
               <span className="culture-arrow">→</span>
             </span>
-          </article>
-          <article className="culture-card culture-small">
+          </button>
+          <button
+            type="button"
+            className="culture-card culture-small"
+            onClick={() => onSelect("music-history")}
+          >
             <span className="culture-type">{historyType}</span>
             <h2>{historyTitle}</h2>
             <p>{historyDescription}</p>
@@ -301,14 +361,150 @@ export function Culture({ go }: { go: (s: Screen) => void }) {
               Explore
               <span className="culture-arrow">→</span>
             </span>
-          </article>
+          </button>
         </div>
+      </div>
+      <div className="mt-3.5 grid grid-cols-3 gap-3 @max-[850px]:grid-cols-2 @max-[560px]:grid-cols-1">
+        {[cultureCards[0], cultureCards[1], cultureCards[3]].map(([title, type, description]) => {
+          const sectionId =
+            title === "Kalimba" ? "kalimba" : title === "Ngoma drums" ? "ngoma" : "malipenga";
+
+          return (
+            <button
+              type="button"
+              className="group flex min-h-[170px] flex-col rounded-[13px] border border-white/20 bg-[#1A5E37] bg-[url('/app-illustrations/CultureCornerScreen/Words&HistoryPatterns.svg')] bg-cover bg-center bg-no-repeat bg-blend-overlay p-[clamp(18px,2.6cqw,42px)] text-left text-[#fff7ed] transition-[transform,filter] duration-150 hover:-translate-y-0.5 hover:brightness-105 active:scale-[0.99]"
+              onClick={() => onSelect(sectionId)}
+              key={sectionId}
+            >
+              <span className="mb-[7px] block text-[clamp(9px,0.8cqw,15px)] font-extrabold uppercase tracking-[0.15em] text-[#f2b83d]">
+                {type}
+              </span>
+              <h2 className="mb-2 text-[clamp(20px,2cqw,34px)] font-[var(--display)] uppercase leading-[1.05] text-[#fff7ed]">
+                {title}
+              </h2>
+              <p className="m-0 text-[clamp(13px,1cqw,18px)] leading-[1.4] text-white/85">
+                {description}
+              </p>
+              <span className="mt-auto flex items-center justify-between gap-3 pt-4 text-[clamp(13px,1.2cqw,23px)] font-extrabold">
+                Explore
+                <span className="grid size-[clamp(34px,3.8cqw,72px)] shrink-0 place-items-center rounded-[39%_61%_43%_57%] bg-[#1d7147] text-[20px] text-white">
+                  →
+                </span>
+              </span>
+            </button>
+          );
+        })}
       </div>
     </Page>
   );
 }
 
-export function Instrument({ onBackToMusic, notify }: any) {
+export function CultureDetail({
+  sectionId,
+  onBack,
+  onOpenInstrument,
+}: {
+  sectionId: string | null;
+  onBack: () => void;
+  onOpenInstrument: () => void;
+}) {
+  const section = cultureSections.find((item) => item.id === sectionId);
+  const [selectedRegion, setSelectedRegion] = useState(section?.regions?.[0]?.id ?? "");
+
+  if (!section) {
+    return (
+      <Page title="Story unavailable" eyebrow="Culture Corner" aside="Choose another story">
+        <p className="empty-collection">Choose a Culture Corner story to explore.</p>
+        <AppButton kind="secondary" icon="back" onClick={onBack}>
+          Back to Culture Corner
+        </AppButton>
+      </Page>
+    );
+  }
+
+  const activeRegion = section.regions?.find((region) => region.id === selectedRegion);
+
+  return (
+    <Page
+      title={section.title}
+      eyebrow={`Culture Corner · ${section.category}`}
+      aside="Local stories · Living heritage"
+      className="culture-page culture-detail-page"
+    >
+      <div className="culture-detail-intro">
+        <div className="culture-detail-art">
+          <img src={section.image} alt={section.imageAlt} />
+        </div>
+        <div className="culture-detail-summary">
+          <span className="culture-type">{section.category}</span>
+          <p>{section.summary}</p>
+          <div className="culture-detail-highlights">
+            {section.highlights.map((highlight) => (
+              <span key={highlight}>{highlight}</span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {section.regions && (
+        <section className="culture-region-explorer" aria-label="Explore by region">
+          <div className="section-heading">
+            <h2>Explore by region</h2>
+            <span>Choose a region to read its introduction</span>
+          </div>
+          <div className="culture-region-tabs" role="group" aria-label="Malawi regions">
+            {section.regions.map((region) => (
+              <button
+                type="button"
+                className={selectedRegion === region.id ? "is-selected" : ""}
+                aria-pressed={selectedRegion === region.id}
+                onClick={() => setSelectedRegion(region.id)}
+                key={region.id}
+              >
+                {region.name}
+              </button>
+            ))}
+          </div>
+          {activeRegion && (
+            <p className="culture-region-description" aria-live="polite">
+              {activeRegion.description}
+            </p>
+          )}
+        </section>
+      )}
+
+      <div className="culture-detail-blocks">
+        {section.blocks.map((block) => (
+          <article className="culture-detail-block" key={block.title}>
+            <h2>{block.title}</h2>
+            <p>{block.body}</p>
+          </article>
+        ))}
+      </div>
+
+      {section.sourceNote && <p className="culture-source-note">{section.sourceNote}</p>}
+
+      <div className="culture-detail-actions">
+        {(section.id === "kalimba" || section.id === "ngoma") && (
+          <AppButton kind="primary" icon="play" onClick={onOpenInstrument}>
+            Open instrument playground
+          </AppButton>
+        )}
+        <AppButton kind="secondary" icon="back" onClick={onBack}>
+          Back to Culture Corner
+        </AppButton>
+      </div>
+    </Page>
+  );
+}
+
+export function Instrument({
+  onBack,
+  notify,
+}: {
+  onBack: () => void;
+  notify: (message: string) => void;
+}) {
   const [hits, setHits] = useState<string[]>([]);
   const hit = (s: string) => {
     setHits((h) => [...h.slice(-5), s]);
@@ -364,8 +560,8 @@ export function Instrument({ onBackToMusic, notify }: any) {
         <AppButton disabled={!hits.length} onClick={() => setHits([])}>
           Clear
         </AppButton>
-        <AppButton kind="primary" icon="genres" onClick={onBackToMusic}>
-          Back to music
+        <AppButton kind="primary" icon="back" onClick={onBack}>
+          Back to previous page
         </AppButton>
       </div>
     </Page>

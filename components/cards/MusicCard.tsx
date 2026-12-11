@@ -14,13 +14,13 @@ interface MusicCardProps {
 export default function MusicCard({ track, index, order, onPlay }: MusicCardProps) {
   return (
     <button
-      className="group relative isolate flex h-auto w-full min-w-0 cursor-pointer flex-col items-center border-0 bg-transparent pt-[clamp(16px,2cqw,32px)] px-[clamp(12px,1.5cqw,24px)] pb-4 text-left active:scale-[0.965] active:shadow-[0_0_0_6px_rgba(243,183,43,0.25)] before:absolute before:inset-0 before:z-[-1] before:bg-[url('/app-illustrations/music-cardbg.svg')] before:bg-[length:100%_100%] before:bg-center before:bg-no-repeat before:content-['']"
+      className="group relative isolate flex h-[500px] w-full min-w-0 cursor-pointer flex-col items-center border-0 bg-transparent pt-[clamp(16px,2cqw,32px)] px-[clamp(12px,1.5cqw,24px)] pb-4 text-left active:scale-[0.965] active:shadow-[0_0_0_6px_rgba(243,183,43,0.25)] before:absolute before:inset-0 before:z-[-1] before:bg-[url('/app-illustrations/music-cardbg.svg')] before:bg-[length:100%_100%] before:bg-center before:bg-no-repeat before:content-['']"
       onClick={() => onPlay(index)}
       aria-label={`Play ${track.title} by ${track.artist}`}
     >
-      <div className="relative aspect-square h-auto w-full max-w-[288px] overflow-hidden rounded-xl bg-[linear-gradient(55deg,#ea580c,#422006)]">
+      <div className="relative aspect-square h-[290px] w-full max-w-[288px] overflow-hidden rounded-xl bg-[linear-gradient(55deg,#ea580c,#422006)]">
         <img
-          className="absolute inset-0 block size-full object-cover opacity-[0.88] mix-blend-soft-light"
+          className="absolute inset-0 block size-full object-cover"
           src={track.coverArt}
           alt=""
         />

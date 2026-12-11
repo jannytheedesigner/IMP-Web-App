@@ -10,6 +10,7 @@ export type Screen =
   | "now"
   | "search"
   | "culture"
+  | "culture-detail"
   | "instrument"
   | "about"
   | "sources"

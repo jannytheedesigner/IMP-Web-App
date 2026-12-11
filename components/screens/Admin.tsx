@@ -184,35 +184,91 @@ export function Maintenance({ onReturn }: any) {
 }
 
 export function About() {
+  const artists = [...catalogue.artists].sort((left, right) => left.name.localeCompare(right.name));
+
   return (
     <Page title="Made with Malawi at heart" eyebrow="Credits & about">
       <div className="about-grid">
-        <section>
-          <h2>Integrated Music Platform</h2>
+        <section aria-labelledby="about-imp-title">
+          <h2 id="about-imp-title">Integrated Music Platform</h2>
           <p>
-            An online cultural experience created to celebrate Malawi’s musicians, places,
-            languages and living traditions with international audiences.
+            IMP is a touch-first music discovery experience for exploring Malawian artists,
+            recordings, genres and cultural stories. Its catalogue and media are bundled locally for
+            use in the platform.
           </p>
           <div className="credits">
             <div>
-              <span>Artists</span>
+              <span>Development</span>
+              <b>UniPod &amp; JannyTheDesigner</b>
+            </div>
+            <div>
+              <span>Music library</span>
               <b>
-                Faith Mussa, Madalitso Band, Agorosso, Lusubilo Choir and participating musicians
+                {tracks.length} playable recordings across {catalogue.genres.length} genres.
+                Playback is limited to catalogue entries marked licensed and non-explicit.
               </b>
             </div>
             <div>
-              <span>Photography</span>
-              <b>Contributing Malawian photographers · Landscape placeholder via Unsplash</b>
+              <span>Local media</span>
+              <b>
+                Audio, artwork and fonts used by this experience are bundled with the platform; no
+                remote media is loaded.
+              </b>
             </div>
             <div>
-              <span>Partners</span>
-              <b>Malawi cultural partners · Event host · Community advisors</b>
+              <span>Culture sources</span>
+              <b>
+                <a
+                  href="https://ich.unesco.org/en/RL/gule-wamkulu-00142"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  UNESCO: Gule Wamkulu
+                </a>
+                {" · "}
+                <a
+                  href="https://ich.unesco.org/en/RL/vimbuza-healing-dance-00158"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  UNESCO: Vimbuza
+                </a>
+                {" · "}
+                <a
+                  href="https://visitmalawi.mw/about-malawi/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Visit Malawi
+                </a>
+              </b>
             </div>
           </div>
         </section>
-        <section className="about-pattern">
+        <section className="about-pattern" aria-labelledby="about-snapshot-title">
           <PatternArt color="#e85d2a" />
-          <blockquote>“Music is memory carried together.”</blockquote>
+          <h2 id="about-snapshot-title">A snapshot of this build</h2>
+          <p>
+            {catalogue.artists.length} artists · {tracks.length} playable recordings ·{" "}
+            {catalogue.culture.length} culture topics
+          </p>
+        </section>
+        <section className="col-span-full" aria-labelledby="artist-credits-title">
+          <h2 id="artist-credits-title">Artists in the current catalogue</h2>
+          <p>
+            These are the artists named in the current catalogue. Track-level credits may also
+            include featured performers as shown in each recording title.
+          </p>
+          <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+            {artists.map((artist) => (
+              <li
+                className="rounded-full border border-white/20 bg-[#1a5e37] px-4 py-2 text-base font-semibold text-[#fff7ed]"
+                key={artist.id}
+              >
+                {artist.name}
+              </li>
+            ))}
+          </ul>
         </section>
       </div>
     </Page>
