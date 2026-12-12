@@ -44,9 +44,11 @@ export const metadata = {
     icon: [
       { url: "/favicon.ico?v=2", type: "image/x-icon" },
       { url: "/favicon.png?v=2", type: "image/png", sizes: "96x96" },
+      { url: "/pwa-icon-192.png", type: "image/png", sizes: "192x192" },
+      { url: "/pwa-icon-512.png", type: "image/png", sizes: "512x512" },
     ],
     shortcut: "/favicon.ico?v=2",
-    apple: "/favicon.png?v=2",
+    apple: "/pwa-icon-192.png",
   },
 };
 

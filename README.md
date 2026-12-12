@@ -9,6 +9,10 @@ IMP is a web-based platform for discovering and playing Malawian music, artists 
 - Run `corepack pnpm preview` to serve the generated export locally.
 - Run `corepack pnpm typecheck` and `corepack pnpm validate:catalogue` for catalogue and TypeScript checks.
 
+## Install on desktop
+
+The production site is installable as a desktop app in supported browsers such as Chrome and Edge. Deploy the static export over HTTPS, open the site, then choose **Install Integrated Music Platform** from the browser's install icon or menu. The local development server is also installable on `localhost`.
+
 ## Project structure
 
 - `app/` - Next.js routes and root layout
