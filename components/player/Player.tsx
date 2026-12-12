@@ -3,15 +3,56 @@ import { formatTime, tracks } from "../../src/appData";
 import { Pause, Play, SkipBack, SkipForward } from "lucide-react";
 import openPlayerButton from "../Buttons/OpenPlayerButton.svg";
 import playButtonPlain from "../Buttons/PlayButtonPlain.svg";
-import { Icon, AppButton } from "../ui/Controls";
+import playingMusicFooterPattern from "../MusicPlayer/PlayingMusicFooterPattern.svg";
+import continueListeningCardBg from "../MusicPlayer/ContinueListeningCardBg.svg";
+import { AppButton, Icon, IconTextButton } from "../ui/Controls";
 import { PatternArt } from "../ui/Content";
 
 const openPlayerButtonUrl =
   typeof openPlayerButton === "string" ? openPlayerButton : openPlayerButton.src;
 const playButtonPlainUrl =
   typeof playButtonPlain === "string" ? playButtonPlain : playButtonPlain.src;
+const footerPatternUrl =
+  typeof playingMusicFooterPattern === "string"
+    ? playingMusicFooterPattern
+    : playingMusicFooterPattern.src;
+const continueListeningCardBgUrl =
+  typeof continueListeningCardBg === "string"
+    ? continueListeningCardBg
+    : continueListeningCardBg.src;
 
 type Track = (typeof tracks)[number];
+
+function PlayerToggleButton({
+  playing,
+  trackTitle,
+  onClick,
+  className,
+}: {
+  playing: boolean;
+  trackTitle: string;
+  onClick: () => void;
+  className: string;
+}) {
+  const action = playing ? "Pause" : "Play";
+  return (
+    <button
+      type="button"
+      className={`player-toggle ${className}`}
+      onClick={onClick}
+      aria-label={`${action} ${trackTitle}`}
+      aria-pressed={playing}
+      title={`${action} ${trackTitle}`}
+    >
+      <img src={playButtonPlainUrl} alt="" aria-hidden="true" />
+      {playing ? (
+        <Pause size={27} strokeWidth={2.8} aria-hidden="true" />
+      ) : (
+        <Play size={27} fill="currentColor" aria-hidden="true" />
+      )}
+    </button>
+  );
+}
 
 export function NowPlaying({
   track,
@@ -26,7 +67,20 @@ export function NowPlaying({
   onAdd,
   onGenre,
   onPlayTrack,
-}: any) {
+}: {
+  track: Track;
+  playing: boolean;
+  setPlaying: (playing: boolean) => void;
+  progress: number;
+  duration: number;
+  onSeek: (time: number) => void;
+  onNext: () => void;
+  onPrev: () => void;
+  onQueue: () => void;
+  onAdd: () => void;
+  onGenre: () => void;
+  onPlayTrack: (index: number) => void;
+}) {
   const requestedDuration = duration ?? track.duration;
   const trackDuration =
     Number.isFinite(requestedDuration) && requestedDuration > 0
@@ -35,16 +89,32 @@ export function NowPlaying({
   const safeProgress = Number.isFinite(progress)
     ? Math.min(Math.max(progress, 0), trackDuration)
     : 0;
+  const currentTrackIndex = tracks.findIndex((item) => item.id === track.id);
+  const relatedTracks = [
+    ...tracks.filter((item) => item.id !== track.id && item.genre === track.genre),
+    ...tracks.filter((item) => item.id !== track.id && item.genre !== track.genre),
+  ].slice(0, 6);
+  const nextTrack = tracks[(currentTrackIndex + 1 + tracks.length) % tracks.length] ?? track;
 
   return (
     <div className="now-page">
       <div className="now-main">
         <div className="now-art">
-          <PatternArt color="#eeae42" />
+          <img className="now-cover-art" src={track.coverArt} alt={`${track.title} cover art`} />
+          <div className="now-art-overlay" aria-hidden="true" />
+          <div className="now-art-up-next">
+            <span />
+            <span>
+              <b>Up next</b>
+              <small>
+                {nextTrack.title} · {nextTrack.artist}
+              </small>
+            </span>
+          </div>
         </div>
         <div className="now-controls">
           <span className="eyebrow">
-            Now playing · <i>High quality audio</i>
+            Now playing · <i>High quality offline audio</i>
           </span>
           <h1>{track.title}</h1>
           <p>
@@ -57,6 +127,11 @@ export function NowPlaying({
               min="0"
               max={trackDuration}
               value={safeProgress}
+              style={
+                {
+                  "--seek-progress": `${(safeProgress / trackDuration) * 100}%`,
+                } as React.CSSProperties
+              }
               onChange={(e) => onSeek(+e.target.value)}
             />
             <div>
@@ -65,24 +140,26 @@ export function NowPlaying({
             </div>
           </div>
           <div className="transport">
-            <AppButton icon="spark" className="icon-only quiet" />
             <AppButton icon="previous" className="transport-side" onClick={onPrev} />
-            <AppButton
-              icon={playing ? "pause" : "play"}
-              className="play-main"
-              kind="primary"
+            <PlayerToggleButton
+              className="now-player-play"
+              playing={playing}
+              trackTitle={track.title}
               onClick={() => setPlaying(!playing)}
             />
             <AppButton icon="next" className="transport-side" onClick={onNext} />
-            <AppButton icon="queue" className="icon-only quiet" onClick={onQueue} />
           </div>
           <div className="now-actions">
-            <AppButton icon="plus" onClick={onAdd}>
-              Add to queue
-            </AppButton>
-            <AppButton icon="queue" onClick={onQueue}>
-              View queue
-            </AppButton>
+            <IconTextButton
+              icon={<Icon name="plus" size={28} />}
+              label="Add to queue"
+              onClick={onAdd}
+            />
+            <IconTextButton
+              icon={<Icon name="queue" size={28} />}
+              label="View queue"
+              onClick={onQueue}
+            />
           </div>
         </div>
         <div className="story-related">
@@ -97,26 +174,50 @@ export function NowPlaying({
             </div>
             <span className="round-arrow">→</span>
           </button>
-          <div className="related">
+          <div
+            className="related"
+            style={{ backgroundImage: `url("${continueListeningCardBgUrl}")` }}
+          >
             <div className="section-heading">
               <h3>Continue listening</h3>
               <span>Related tracks</span>
             </div>
-            <div>
-              {tracks.slice(1, 7).map((t, i) => (
-                <button onClick={() => onPlayTrack(i + 1)} key={t.title}>
-                  <img className="related-cover" src={t.coverArt} alt="" />
-                  <span>
-                    <b>{t.title}</b>
-                    <small>{t.artist}</small>
-                  </span>
-                </button>
-              ))}
+            <div className="related-track-grid">
+              {relatedTracks.map((relatedTrack) => {
+                const index = tracks.findIndex((item) => item.id === relatedTrack.id);
+
+                return (
+                  <button
+                    className="related-track-card"
+                    onClick={() => onPlayTrack(index)}
+                    key={relatedTrack.id}
+                    aria-label={`Play ${relatedTrack.title} by ${relatedTrack.artist}`}
+                  >
+                    <img className="related-cover" src={relatedTrack.coverArt} alt="" />
+                    <span className="related-track-copy">
+                      <span className="related-track-heading">
+                        <b title={relatedTrack.title}>{relatedTrack.title}</b>
+                        <small>{relatedTrack.length}</small>
+                      </span>
+                      <small className="related-track-artist">{relatedTrack.artist}</small>
+                      <span className="related-track-meta">
+                        <span>{relatedTrack.genre}</span>
+                        <i aria-hidden="true" />
+                        <span>{relatedTrack.album || "Single"}</span>
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
       </div>
-      <div className="now-footer-art" aria-hidden="true" />
+      <div
+        className="now-footer-art"
+        style={{ backgroundImage: `url("${footerPatternUrl}")` }}
+        aria-hidden="true"
+      />
     </div>
   );
 }
@@ -192,19 +293,12 @@ export function MiniPlayer({
         >
           <SkipBack size={22} aria-hidden="true" />
         </button>
-        <button
+        <PlayerToggleButton
           className="mini-play"
+          playing={playing}
+          trackTitle={track.title}
           onClick={onToggle}
-          aria-label={playing ? "Pause playback" : "Play playback"}
-          aria-pressed={playing}
-        >
-          <img src={playButtonPlainUrl} alt="" aria-hidden="true" />
-          {playing ? (
-            <Pause size={27} strokeWidth={2.8} aria-hidden="true" />
-          ) : (
-            <Play size={27} fill="currentColor" aria-hidden="true" />
-          )}
-        </button>
+        />
         <button
           className="mini-transport"
           onClick={onNext}

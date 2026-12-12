@@ -10,6 +10,7 @@ import {
   Artists,
   Artist,
   Culture,
+  CultureDetail,
   Instrument,
   Search,
 } from "../components/screens/Browse";
@@ -30,6 +31,7 @@ export default function App() {
   const [volume, setVolume] = useState(1);
   const [duration, setDuration] = useState(tracks[0]?.duration ?? 0);
   const [selectedArtistId, setSelectedArtistId] = useState<string | null>(null);
+  const [selectedCultureSection, setSelectedCultureSection] = useState<string | null>(null);
   const [language, setLanguage] = useState("English");
   const [largeText, setLargeText] = useState(false);
   const [lowerControls, setLowerControls] = useState(false);
@@ -317,9 +319,24 @@ export default function App() {
             playing={playing}
           />
         )}
-        {screen === "culture" && <Culture go={go} />}
+        {screen === "culture" && (
+          <Culture
+            go={go}
+            onSelect={(sectionId) => {
+              setSelectedCultureSection(sectionId);
+              go("culture-detail");
+            }}
+          />
+        )}
+        {screen === "culture-detail" && (
+          <CultureDetail
+            sectionId={selectedCultureSection}
+            onBack={back}
+            onOpenInstrument={() => go("instrument")}
+          />
+        )}
         {screen === "instrument" && (
-          <Instrument onBackToMusic={() => go("genres")} notify={notify} />
+          <Instrument onBack={back} notify={notify} />
         )}
         {screen === "about" && <About />}
         {screen === "sources" && <Sources language={language} />}
